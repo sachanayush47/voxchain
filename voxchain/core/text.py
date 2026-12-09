@@ -2,13 +2,14 @@
 
 import re
 
-BOUNDARY = re.compile(r"(?<=[.!?;:,])\s+|\n+")
+# The danda (।) and the double danda (॥) end sentences in Hindi and other Indic languages
+BOUNDARY = re.compile(r"(?<=[.!?;:,।॥])\s+|\n+")
 HTML_TAG = re.compile(r"<[^>]+>")
 MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 LIST_MARKER = re.compile(r"^\s*[-+*]\s+", re.MULTILINE)
 MD_SYMBOLS = re.compile(r"[*_`#|~>•·▪]+|-{2,}")
 WHITESPACE = re.compile(r"\s+")
-SPACE_BEFORE_PUNCT = re.compile(r"\s+([,.;:!?])")
+SPACE_BEFORE_PUNCT = re.compile(r"\s+([,.;:!?।॥])")
 WORD_CHAR = re.compile(r"\w")
 
 
@@ -30,8 +31,8 @@ def to_speakable(text: str) -> str:
 class SentenceSegmenter:
     """Collects streamed tokens and returns complete, speakable sentences.
 
-    A piece ends at sentence or clause punctuation (``. ! ? ; : ,``) followed
-    by whitespace, or at a newline. The segmenter merges a piece shorter than
+    A piece ends at sentence or clause punctuation (``. ! ? ; : , । ॥``)
+    followed by whitespace, or at a newline. The segmenter merges a piece shorter than
     ``min_chars`` with the next piece. Thus abbreviations ("Dr. Smith") and
     short list items do not become small, separate TTS requests.
 
