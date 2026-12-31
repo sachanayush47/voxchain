@@ -18,3 +18,5 @@ site/
 
 # Session reports and audio of the examples
 sessions/
+
+.DS_Store
