@@ -9,6 +9,8 @@ Each provider takes keyword arguments. The signature in the API reference is the
 | [`OpenAISTTProvider`][voxchain.stt.openai.OpenAISTTProvider] | STT | `gpt-live-transcribe` |
 | [`OpenAITTSProvider`][voxchain.tts.openai.OpenAITTSProvider] | TTS | `gpt-realtime-2.1-mini` |
 | [`OpenAIRealtimeProvider`][voxchain.realtime.openai.OpenAIRealtimeProvider] | Speech-to-speech | `gpt-realtime-2.1` |
+| [`ElevenLabsSTTProvider`][voxchain.stt.elevenlabs.ElevenLabsSTTProvider] | STT | `scribe_v2_realtime` |
+| [`ElevenLabsTTSProvider`][voxchain.tts.elevenlabs.ElevenLabsTTSProvider] | TTS | `eleven_flash_v2_5` |
 
 All providers reconnect automatically when they lose their connection (5 attempts). Your callback receives `StreamClosed` only if all attempts fail. If the vendor rejects the session for a cause that a reconnect cannot fix (a bad API key, no credits, a bad parameter), the provider stops immediately and does not try again.
 
@@ -47,6 +49,29 @@ Reads text aloud with `gpt-realtime-2.1-mini`. OpenAI names this model as the re
 
 - `voice` (OpenAI recommends `"marin"` or `"cedar"`), `instructions` (tone and pace), `speed`.
 - A realtime model has no "speak this text" call. Thus the provider tells the model to read the text word for word. With `verify_transcript=True` (the default), the provider logs a paraphrase as a warning.
+
+## ElevenLabsSTTProvider
+
+Uses ElevenLabs Scribe realtime transcription. The VAD of ElevenLabs decides when a segment ends.
+
+- ElevenLabs sends no voice activity events. Thus the provider reports `SpeechStarted` at the first words of a segment, and `SpeechStopped` when ElevenLabs commits the segment. A barge-in thus comes with the first words, not with the first sound. ElevenLabs can send its first partial transcript a second or more after the speech starts, so a barge-in comes later than with a provider that reports voice activity.
+- `model` (`"scribe_v2_realtime"`), `language_code` (`None` detects the language automatically), `keyterms` (terms to recognize).
+- `vad_silence_threshold_secs` (default 0.5) is the silence that ends a segment. `vad_threshold`, `min_speech_duration_ms` and `min_silence_duration_ms` tune the VAD of ElevenLabs.
+- `sample_rate`: 8000, 16000, 22050, 24000, 44100 or 48000. ElevenLabs bills all audio that it receives, silence too.
+- `include_partials=True` gives partial transcripts, so that a barge-in comes before the end of the segment.
+
+## ElevenLabsTTSProvider
+
+Uses the ElevenLabs voices on the multi-context websocket, and streams them as raw PCM16.
+
+- `voice_id` (required), `model` (`"eleven_flash_v2_5"`, the low-latency model), `language_code`.
+- `sample_rate`: 8000, 16000, 22050, 24000 or 44100.
+- `stability`, `similarity_boost`, `style`, `speed`, `use_speaker_boost`. If you do not set an option, the stored settings of the voice apply.
+- Each reply gets its own context on one socket. At a barge-in, the provider closes the context and discards the audio that ElevenLabs still sends for it.
+- If the account cannot use the voice, ElevenLabs sends no audio and no error. For example, a free account cannot use the voices of the voice library on the API. The provider then logs a warning.
+- Eleven v3 and v4 use another socket (Text to Dialogue), so they do not work with this provider. `eleven_turbo_v2_5` is deprecated: use `eleven_flash_v2_5`.
+
+`host` selects a regional server, for example `wss://api.eu.residency.elevenlabs.io`. This applies to both ElevenLabs providers.
 
 ## OpenAIRealtimeProvider
 

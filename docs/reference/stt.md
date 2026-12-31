@@ -13,3 +13,7 @@
 ## OpenAI provider
 
 ::: voxchain.stt.openai
+
+## ElevenLabs provider
+
+::: voxchain.stt.elevenlabs

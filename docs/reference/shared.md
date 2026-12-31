@@ -20,6 +20,8 @@ The pieces that each provider composes.
 
 ::: voxchain.protocols.sarvam
 
+::: voxchain.protocols.elevenlabs
+
 ## Audio
 
 ::: voxchain.audio

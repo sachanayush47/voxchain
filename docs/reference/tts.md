@@ -13,3 +13,7 @@
 ## OpenAI provider
 
 ::: voxchain.tts.openai
+
+## ElevenLabs provider
+
+::: voxchain.tts.elevenlabs

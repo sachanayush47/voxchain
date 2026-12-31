@@ -19,7 +19,7 @@ Both pipelines send the same small set of events to your client, so your playbac
 - **LangChain/LangGraph first.** Use any compiled graph (for example, from `langchain.agents.create_agent`) or LangChain tools.
 - **Explicit events.** Providers and pipelines send small typed events, so it is easy to follow turns, barge-ins and lost sessions.
 
-> **Status:** pre-alpha (`0.1.0`). The API will change. Providers: Sarvam AI (STT, TTS) and OpenAI (STT, TTS, speech-to-speech).
+> **Status:** pre-alpha (`0.1.0`). The API will change. Providers: Sarvam AI (STT, TTS), OpenAI (STT, TTS, speech-to-speech) and ElevenLabs (STT, TTS).
 
 ## Installation
 
@@ -111,6 +111,19 @@ Each provider takes keyword arguments. The signature is the full reference. Thes
 **`OpenAITTSProvider`** reads text aloud with `gpt-realtime-2.1-mini`. OpenAI names this model as the replacement for its retired TTS models (`tts-1` and `gpt-4o-mini-tts` will shut down on 2027-01-06).
 - `voice` (OpenAI recommends `"marin"` or `"cedar"`), `instructions` (tone and pace), `speed`.
 - A realtime model has no "speak this text" call. Thus the provider tells the model to read the text word for word. With `verify_transcript=True` (the default), the provider logs a paraphrase as a warning.
+
+**`ElevenLabsSTTProvider`** uses ElevenLabs Scribe realtime transcription (`scribe_v2_realtime`).
+- ElevenLabs sends no voice activity events. Thus the provider reports `SpeechStarted` at the first words of a segment, and `SpeechStopped` when ElevenLabs commits the segment. A barge-in thus comes with the first words, not with the first sound. ElevenLabs can send its first partial transcript a second or more after the speech starts, so a barge-in comes later than with a provider that reports voice activity.
+- `model` (`"scribe_v2_realtime"`), `language_code` (`None` detects the language automatically), `keyterms` (terms to recognize).
+- `vad_silence_threshold_secs` (default 0.5) is the silence that ends a segment. `vad_threshold`, `min_speech_duration_ms` and `min_silence_duration_ms` tune the VAD of ElevenLabs.
+- ElevenLabs bills all audio that it receives, silence too.
+
+**`ElevenLabsTTSProvider`** reads text aloud with the ElevenLabs voices (`eleven_flash_v2_5`).
+- `voice_id` (required), `model` (`"eleven_flash_v2_5"`, the low-latency model), `language_code`.
+- `stability`, `similarity_boost`, `style`, `speed`, `use_speaker_boost`. If you do not set an option, the stored settings of the voice apply.
+- Each reply gets its own context on one socket. At a barge-in, the provider closes the context and discards the audio that ElevenLabs still sends for it.
+- If the account cannot use the voice, ElevenLabs sends no audio and no error. For example, a free account cannot use the voices of the voice library on the API. The provider then logs a warning.
+- Eleven v3 and v4 use another socket (Text to Dialogue), so they do not work with this provider. `eleven_turbo_v2_5` is deprecated: use `eleven_flash_v2_5`.
 
 **Other servers with the OpenAI protocol.** The three OpenAI providers can connect to each server that uses the OpenAI Realtime protocol, for example Azure OpenAI or a self-hosted model. Set `url` to the address of the server:
 

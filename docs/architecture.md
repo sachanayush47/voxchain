@@ -19,7 +19,7 @@ audio in ──▶ STTProvider ──▶ VoxchainPipeline ──▶ LangGraph ag
 7. **Memory:** after the cancelled agent turns end, the pipeline corrects the agent's checkpointed memory. A heard reply keeps only the estimated heard text. A merged turn goes away, because the merged text comes back as a new turn. The next reply waits for this correction.
 8. **Recovery:** if a barge-in gives no transcript within `recovery_delay` seconds after the speech ends, the agent receives `recovery_prompt` and asks the user to say it again.
 
-voxchain has no pipeline-level VAD, so the STT provider decides *when* `SpeechStarted` occurs. Tune barge-in on the provider: the Sarvam `extra_params` (for example `interrupt_min_speech_frames`), or the `vad_threshold` / `vad_start_ms` of `OpenAISTTProvider`.
+voxchain has no pipeline-level VAD, so the STT provider decides *when* `SpeechStarted` occurs. Tune barge-in on the provider: the Sarvam `extra_params` (for example `interrupt_min_speech_frames`), or the `vad_threshold` / `vad_start_ms` of `OpenAISTTProvider`. ElevenLabs reports no voice activity, so `ElevenLabsSTTProvider` reports `SpeechStarted` at the first words of a segment.
 
 ## Speech-to-speech pipeline
 
@@ -50,7 +50,7 @@ audio in ──▶ RealtimeProvider (hears, reasons, speaks) ──▶ RealtimeP
 
 Each provider reconnects automatically. You lose only the audio that is in transit at that time. The provider emits [`SessionClosed`][voxchain.session.SessionClosed] only if the reconnect fails. The pipeline then stops and sends `StreamClosed`.
 
-Some errors cannot change on a reconnect: HTTP 401, 402 or 403 when the provider connects, and the errors that the vendor marks as fatal (for Sarvam: no credits, or a bad parameter). For these errors, the provider does not try again. It emits `SessionClosed` immediately, with the reason of the vendor.
+Some errors cannot change on a reconnect: HTTP 401, 402 or 403 when the provider connects, and the errors that the vendor marks as fatal (for Sarvam: no credits, or a bad parameter; for ElevenLabs: a bad key, no credits, or a voice that does not exist). For these errors, the provider does not try again. It emits `SessionClosed` immediately, with the reason of the vendor.
 
 voxchain logs routine activity at `DEBUG`. It logs only real problems at `WARNING` or `ERROR`:
 

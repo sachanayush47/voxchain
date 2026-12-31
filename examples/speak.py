@@ -1,6 +1,6 @@
 """Type text and hear it, with TTS only. An empty line stops the example.
 
-Run: uv run -m examples.speak --provider sarvam   (or --provider openai)
+Run: uv run -m examples.speak --provider sarvam   (or --provider openai, --provider elevenlabs)
 """
 
 import argparse
@@ -9,7 +9,7 @@ import logging
 import os
 
 from examples.common import Speaker, require, setup
-from voxchain import OpenAITTSProvider, PlayAudio, SarvamTTSProvider
+from voxchain import ElevenLabsTTSProvider, OpenAITTSProvider, PlayAudio, SarvamTTSProvider
 from voxchain.session import SessionClosed
 from voxchain.tts import AudioChunk, Flushed
 
@@ -19,6 +19,11 @@ def build(provider: str):
     if provider == "openai":
         require("OPENAI_API_KEY")
         return OpenAITTSProvider(api_key=os.environ["OPENAI_API_KEY"])
+    if provider == "elevenlabs":
+        require("ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID")
+        return ElevenLabsTTSProvider(
+            api_key=os.environ["ELEVENLABS_API_KEY"], voice_id=os.environ["ELEVENLABS_VOICE_ID"]
+        )
     require("SARVAM_API_KEY")
     return SarvamTTSProvider(api_key=os.environ["SARVAM_API_KEY"], speaker="priya", language_code="en-IN")
 
@@ -26,7 +31,7 @@ def build(provider: str):
 async def main() -> None:
     """Read the command line, then speak each line of text that you type."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--provider", choices=["sarvam", "openai"], default="sarvam")
+    parser.add_argument("--provider", choices=["sarvam", "openai", "elevenlabs"], default="sarvam")
     args = parser.parse_args()
     setup(logging.INFO)
     tts = build(args.provider)

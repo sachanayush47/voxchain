@@ -13,13 +13,15 @@ The two pipelines send the same :mod:`voxchain.output` events to the client.
 from voxchain.core import VoxchainPipeline
 from voxchain.output import Output, PlayAudio, ReplyFinished, StopPlayback, StreamClosed
 from voxchain.realtime import OpenAIRealtimeProvider, RealtimePipeline, RealtimeProvider
-from voxchain.stt import OpenAISTTProvider, SarvamSTTProvider, STTProvider
-from voxchain.tts import OpenAITTSProvider, SarvamTTSProvider, TTSProvider
+from voxchain.stt import ElevenLabsSTTProvider, OpenAISTTProvider, SarvamSTTProvider, STTProvider
+from voxchain.tts import ElevenLabsTTSProvider, OpenAITTSProvider, SarvamTTSProvider, TTSProvider
 from voxchain.turn import EndOfTurnDetector, PipecatSmartTurnDetector
 
 __version__ = "0.3.1"
 
 __all__ = [
+    "ElevenLabsSTTProvider",
+    "ElevenLabsTTSProvider",
     "EndOfTurnDetector",
     "OpenAIRealtimeProvider",
     "OpenAISTTProvider",
