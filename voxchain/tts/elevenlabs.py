@@ -38,6 +38,11 @@ class ElevenLabsTTSProvider(TTSProvider):
     The provider does not send options that are ``None``, so ElevenLabs'
     defaults and the stored settings of the voice apply. ``host`` selects a
     regional server, for example ``wss://api.eu.residency.elevenlabs.io``.
+
+    ``extra_params`` sends other connection parameters without change, for
+    example ``{"seed": 42}``. A value in ``extra_params`` replaces the value of
+    the provider. These are parameters of the socket URL only. For the full list, see
+    <https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-multi-stream-input>.
     """
 
     def __init__(
@@ -55,6 +60,7 @@ class ElevenLabsTTSProvider(TTSProvider):
         use_speaker_boost: bool | None = None,
         chunk_length_schedule: list[int] | None = None,
         apply_text_normalization: str | None = None,
+        extra_params: dict[str, str | int | float | bool | list[str]] | None = None,
         host: str = HOST,
         connect: Callable = websockets.connect,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
@@ -77,6 +83,7 @@ class ElevenLabsTTSProvider(TTSProvider):
         )
         self.chunk_length_schedule = chunk_length_schedule
         self.apply_text_normalization = apply_text_normalization
+        self.extra_params = extra_params or {}
         self.host = host
         self._connect = connect
 
@@ -112,6 +119,7 @@ class ElevenLabsTTSProvider(TTSProvider):
             "language_code": self.language_code,
             "inactivity_timeout": INACTIVITY_TIMEOUT_S,
             "apply_text_normalization": self.apply_text_normalization,
+            **self.extra_params,
         }
         ws = await open_socket(self._connect, url, api_key=self.api_key, **query)
         try:

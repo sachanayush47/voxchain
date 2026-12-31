@@ -36,7 +36,15 @@ class ElevenLabsSTTProvider(STTProvider):
     ``vad_silence_threshold_secs`` is the silence that ends a segment. The
     provider does not send other options that are ``None``, so ElevenLabs'
     defaults apply. ``language_code=None`` detects the language automatically.
+    ``filter_background_audio=True`` makes ElevenLabs remove background noise before it transcribes.
     ``host`` selects a regional server, for example ``wss://api.eu.residency.elevenlabs.io``.
+
+    ``extra_params`` sends other connection parameters without change, for
+    example ``{"no_verbatim": True}``. A value in ``extra_params``
+    replaces the value of the provider. For the full list, see
+    <https://elevenlabs.io/docs/api-reference/speech-to-text/v-1-speech-to-text-realtime>.
+    Some parameters make ElevenLabs send other messages, for example
+    ``diarize``. The provider does not use these messages.
     """
 
     def __init__(
@@ -51,7 +59,9 @@ class ElevenLabsSTTProvider(STTProvider):
         min_speech_duration_ms: int | None = None,
         min_silence_duration_ms: int | None = None,
         keyterms: list[str] | None = None,
+        filter_background_audio: bool | None = None,
         include_partials: bool = False,
+        extra_params: dict[str, str | int | float | bool | list[str]] | None = None,
         host: str = HOST,
         connect: Callable = websockets.connect,
     ) -> None:
@@ -66,6 +76,8 @@ class ElevenLabsSTTProvider(STTProvider):
         self.min_speech_duration_ms = min_speech_duration_ms
         self.min_silence_duration_ms = min_silence_duration_ms
         self.keyterms = keyterms
+        self.filter_background_audio = filter_background_audio
+        self.extra_params = extra_params or {}
         self.include_partials = include_partials
         self.host = host
         self._connect = connect
@@ -87,6 +99,8 @@ class ElevenLabsSTTProvider(STTProvider):
             "min_speech_duration_ms": self.min_speech_duration_ms,
             "min_silence_duration_ms": self.min_silence_duration_ms,
             "keyterms": self.keyterms,
+            "filter_background_audio": self.filter_background_audio,
+            **self.extra_params,
         }
 
     async def connect(self) -> None:

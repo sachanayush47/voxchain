@@ -143,3 +143,22 @@ async def test_a_minor_error_does_not_end_the_session(server, settle):
 def test_an_unsupported_sample_rate_fails_at_once():
     with pytest.raises(ValueError, match="12000"):
         ElevenLabsSTTProvider(api_key="key", sample_rate=12000)
+
+
+async def test_extra_params_reach_the_connection_and_replace_the_values_of_the_provider(server):
+    stt = _stt(server, extra_params={"no_verbatim": True, "vad_silence_threshold_secs": 1.0})
+    await stt.connect()
+
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(server.sockets[0].url).query)
+    assert query["no_verbatim"] == ["true"]
+    assert query["vad_silence_threshold_secs"] == ["1.0"]
+    await stt.disconnect()
+
+
+async def test_background_filtering_is_left_to_elevenlabs_unless_asked_for(server):
+    await _stt(server).connect()
+    await _stt(server, filter_background_audio=True).connect()
+
+    first, second = (urllib.parse.parse_qs(urllib.parse.urlsplit(s.url).query) for s in server.sockets)
+    assert "filter_background_audio" not in first
+    assert second["filter_background_audio"] == ["true"]

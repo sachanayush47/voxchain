@@ -83,7 +83,7 @@ Sound becomes approximately 6 dB quieter each time the distance doubles. Thus th
 - Some STT models are less accurate with denoised audio, because the vendor trained them on noisy audio. Measure with your provider before you turn on a denoiser.
 - Use headphones, or audio capture with echo cancellation. A filter does not remove the voice of the agent from the speakers.
 
-Some providers also have their own settings against noise. For example, `OpenAISTTProvider` has `vad_min_volume_db`, Sarvam STT has `start_speech_volume_threshold` in `extra_params`, and `OpenAIRealtimeProvider` has `noise_reduction`. These settings work only with that provider.
+Some providers also have their own settings against noise. For example, `OpenAISTTProvider` has `vad_min_volume_db`, Sarvam STT has `threshold` (the sensitivity of its VAD), and `OpenAIRealtimeProvider` has `noise_reduction`. These settings work only with that provider.
 
 ## Write a filter
 

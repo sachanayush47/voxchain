@@ -60,7 +60,7 @@ The pipeline decides from the **words** of the user, not from voice activity, wh
 [`InterruptionPolicy`][voxchain.core.interruptions.InterruptionPolicy] makes this decision. More rules:
 
 - STT often splits one sentence into several transcripts. The policy adds up short transcripts that arrive within 2 seconds.
-- A partial transcript interrupts as soon as it has enough words, for example from `OpenAISTTProvider(include_partials=True)`. Sarvam STT sends only final transcripts, so a barge-in comes after a short pause in the speech of the user.
+- A partial transcript interrupts as soon as it has enough words, for example from `include_partials=True` on `OpenAISTTProvider` or `SarvamSTTProvider`. Without partial transcripts, a barge-in comes after a short pause in the speech of the user.
 - Speech that starts before the user hears the reply always interrupts, with any number of words.
 - The user cannot interrupt while a tool call runs, so the tool does not run two times. The pipeline answers the words of the user after the tool call.
 - The user cannot interrupt the greeting. The pipeline ignores speech while the greeting plays.

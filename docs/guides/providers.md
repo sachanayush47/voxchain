@@ -4,7 +4,7 @@ Each provider takes keyword arguments. The signature in the API reference is the
 
 | Provider | Kind | Vendor model |
 |---|---|---|
-| [`SarvamSTTProvider`][voxchain.stt.sarvam.SarvamSTTProvider] | STT | `saaras`, `saarika` |
+| [`SarvamSTTProvider`][voxchain.stt.sarvam.SarvamSTTProvider] | STT | `saaras:v4` |
 | [`SarvamTTSProvider`][voxchain.tts.sarvam.SarvamTTSProvider] | TTS | `bulbul` |
 | [`OpenAISTTProvider`][voxchain.stt.openai.OpenAISTTProvider] | STT | `gpt-live-transcribe` |
 | [`OpenAITTSProvider`][voxchain.tts.openai.OpenAITTSProvider] | TTS | `gpt-realtime-2.1-mini` |
@@ -16,12 +16,13 @@ All providers reconnect automatically when they lose their connection (5 attempt
 
 ## SarvamSTTProvider
 
-Uses the Sarvam streaming models `saaras` and `saarika`. The Sarvam voice activity signals control barge-in.
+Uses the Sarvam realtime stream with `saaras:v4`. The Sarvam VAD reports when speech starts and stops, and these events control barge-in.
 
-- `model` (`"saaras:v3"`), `mode` (for example `"transcribe"` or `"translate"`), `language_code` (`"unknown"` detects the language automatically).
-- `sample_rate`: 8000 or 16000.
-- `extra_params` sends all other Sarvam parameters without change. For example, `{"interrupt_min_speech_frames": 4}` makes the Sarvam voice detection less sensitive, and `start_speech_volume_threshold` (dB) makes Sarvam ignore quiet audio.
-- `await stt.flush()` finalizes the buffered audio immediately. It does not wait for silence. It needs `flush_signal=True`.
+- `model` (`"saaras:v4"`), `mode` (`"transcribe"`, `"translate"`, `"codemix"` and others; it applies to the final transcript only), `language_code` (`"auto"` detects the language).
+- `sample_rate`: 8000 or 16000. `stream_type` (`"fast"`, the default, gives partial transcripts with the lowest latency). `include_partials=True` passes the partial transcripts to the pipeline.
+- `silence_duration_ms` (default 500) is the silence that ends a segment. `threshold`, `min_speech_duration_ms` and `prefix_padding_ms` tune the Sarvam VAD. `prompt` and `keyterms` make the transcript more accurate.
+- `extra_params` sends all other Sarvam parameters without change. See [all Sarvam parameters](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws).
+- The realtime stream does not take the legacy codes: use `"auto"`, not `"unknown"`, and `"or-IN"` for Odia, not `"od-IN"`. The provider stops with an error that names the replacement.
 
 ## SarvamTTSProvider
 
@@ -56,9 +57,10 @@ Reads text aloud with `gpt-realtime-2.1-mini`. OpenAI names this model as the re
 Uses ElevenLabs Scribe realtime transcription. The VAD of ElevenLabs decides when a segment ends.
 
 - ElevenLabs sends no voice activity events. Thus the provider reports `SpeechStarted` at the first words of a segment, and `SpeechStopped` when ElevenLabs commits the segment. A barge-in thus comes with the first words, not with the first sound. ElevenLabs can send its first partial transcript a second or more after the speech starts, so a barge-in comes later than with a provider that reports voice activity.
-- `model` (`"scribe_v2_realtime"`), `language_code` (`None` detects the language automatically), `keyterms` (terms to recognize).
+- `model` (`"scribe_v2_realtime"`), `language_code` (`None` detects the language automatically), `keyterms` (terms to recognize), `filter_background_audio=True` (ElevenLabs removes background noise before it transcribes).
 - `vad_silence_threshold_secs` (default 0.5) is the silence that ends a segment. `vad_threshold`, `min_speech_duration_ms` and `min_silence_duration_ms` tune the VAD of ElevenLabs.
 - `sample_rate`: 8000, 16000, 22050, 24000, 44100 or 48000. ElevenLabs bills all audio that it receives, silence too.
+- `extra_params` sends other ElevenLabs connection parameters without change, for example `{"no_verbatim": True}`. See [all ElevenLabs STT parameters](https://elevenlabs.io/docs/api-reference/speech-to-text/v-1-speech-to-text-realtime). Some parameters (for example `diarize`) make ElevenLabs send messages that the provider does not use.
 - `include_partials=True` gives partial transcripts, so that a barge-in comes before the end of the segment.
 
 ## ElevenLabsTTSProvider
@@ -71,6 +73,7 @@ Uses the ElevenLabs voices on the multi-context websocket, and streams them as r
 - Each reply gets its own context on one socket. At a barge-in, the provider closes the context and discards the audio that ElevenLabs still sends for it.
 - If the account cannot use the voice, ElevenLabs sends no audio and no error. For example, a free account cannot use the voices of the voice library on the API. The provider then logs a warning.
 - Eleven v3 and v4 use another socket (Text to Dialogue), so they do not work with this provider. `eleven_turbo_v2_5` is deprecated: use `eleven_flash_v2_5`.
+- `extra_params` sends other parameters of the socket URL without change, for example `{"seed": 42}`. See [all ElevenLabs TTS parameters](https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-multi-stream-input).
 
 `host` selects a regional server, for example `wss://api.eu.residency.elevenlabs.io`. This applies to both ElevenLabs providers.
 

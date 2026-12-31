@@ -197,3 +197,13 @@ async def test_a_reply_that_ends_with_no_audio_logs_a_warning(plain_server, sett
     assert "ended with no audio" in caplog.text
     await tts.disconnect()
     await reader
+
+
+async def test_extra_params_reach_the_connection(plain_server):
+    tts = _tts(plain_server, extra_params={"seed": 42, "enable_logging": False})
+    await tts.connect()
+
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(plain_server.sockets[0].url).query)
+    assert query["seed"] == ["42"]
+    assert query["enable_logging"] == ["false"]
+    await tts.disconnect()
