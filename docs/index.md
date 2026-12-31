@@ -9,8 +9,8 @@ voxchain does the difficult parts of a voice conversation: audio streams in and 
 
 Both pipelines send the same [output events][voxchain.output] to your client, so your playback code works with each of them.
 
-!!! warning "Status"
-    Pre-alpha (`0.1.0`). The API will change. Providers: Sarvam AI (STT, TTS), OpenAI (STT, TTS, speech-to-speech), ElevenLabs (STT, TTS) and Deepgram (STT, TTS).
+!!! info "Status"
+    Beta. The API can change between versions. Providers: Sarvam AI (STT, TTS), OpenAI (STT, TTS, speech-to-speech), ElevenLabs (STT, TTS) and Deepgram (STT, TTS).
 
 ## Installation
 

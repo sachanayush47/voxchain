@@ -19,7 +19,7 @@ Both pipelines send the same small set of events to your client, so your playbac
 - **LangChain/LangGraph first.** Use any compiled graph (for example, from `langchain.agents.create_agent`) or LangChain tools.
 - **Explicit events.** Providers and pipelines send small typed events, so it is easy to follow turns, barge-ins and lost sessions.
 
-> **Status:** pre-alpha (`0.1.0`). The API will change. Providers: Sarvam AI (STT, TTS), OpenAI (STT, TTS, speech-to-speech), ElevenLabs (STT, TTS) and Deepgram (STT, TTS).
+> **Status:** beta. The API can change between versions. Providers: Sarvam AI (STT, TTS), OpenAI (STT, TTS, speech-to-speech), ElevenLabs (STT, TTS) and Deepgram (STT, TTS).
 
 ## Installation
 
