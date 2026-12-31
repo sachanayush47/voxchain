@@ -79,17 +79,21 @@ class ElevenLabsTTSProvider(TTSProvider):
         self.apply_text_normalization = apply_text_normalization
         self.host = host
         self._connect = connect
-        self._sleep = sleep
 
         self.session = ProviderSession(
-            name="ElevenLabs TTS", open=self._open, handle=self.handle_message, rejection=rejection
+            name="ElevenLabs TTS",
+            open=self._open,
+            handle=self.handle_message,
+            rejection=rejection,
+            keep_alive={"text": ""},
+            keep_alive_s=KEEP_ALIVE_S,
+            sleep=sleep,
         )
         self._context: str | None = None  # The context of the current reply, until its flush or cancel
         self._opened = False  # Whether the current context got its first message on this socket
         self._closing: deque[str | None] = deque()  # Flushed replies in order. None is a reply with no text
         self._discarded: set[str] = set()  # Contexts of cancelled replies
         self._voiced: set[str] = set()  # Contexts that sent audio
-        self._keep_alive: asyncio.Task | None = None
 
     def context_settings(self) -> dict:
         """The settings that the first message of each context carries. ElevenLabs reads them only there."""
@@ -99,7 +103,6 @@ class ElevenLabsTTSProvider(TTSProvider):
     async def connect(self) -> None:
         """Open a synthesis socket and initialize it."""
         await self.session.connect()
-        self._keep_alive = asyncio.create_task(self._keep_socket_alive())
 
     async def _open(self):
         url = f"{self.host}{TTS_PATH.format(voice_id=urllib.parse.quote(self.voice_id, safe=''))}"
@@ -165,14 +168,7 @@ class ElevenLabsTTSProvider(TTSProvider):
 
     async def disconnect(self) -> None:
         """Close the socket. It is safe to call this more than once."""
-        if self._keep_alive is not None:
-            self._keep_alive.cancel()
         await self.session.close()
-
-    async def _keep_socket_alive(self) -> None:
-        while not self.session.socket.closed:
-            await self._sleep(KEEP_ALIVE_S)
-            await self.session.socket.send({"text": ""})
 
     def handle_message(self, message: dict) -> list[TTSEvent]:
         """Translate one ElevenLabs message."""

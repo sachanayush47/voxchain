@@ -1,14 +1,16 @@
 """Sarvam AI text-to-speech on a websocket stream."""
 
+import asyncio
 import base64
 import json
 import logging
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 
 import websockets
 
 from voxchain.protocols import compact
 from voxchain.protocols.sarvam import (
+    TTS_KEEP_ALIVE_S,
     TTS_URL,
     TTSClientMessage,
     TTSEventType,
@@ -30,8 +32,8 @@ class SarvamTTSProvider(TTSProvider):
     Sarvam cannot cancel synthesis on a socket, so :meth:`cancel` replaces the
     socket. The provider discards all data that the old socket still delivers.
     The provider does not send options that are ``None``, so Sarvam's defaults
-    apply. Some options work on only one model: ``pitch`` and ``loudness`` on
-    ``bulbul:v2``, and ``temperature`` and ``dict_id`` on ``bulbul:v3``.
+    apply. The socket takes ``bulbul:v3`` and ``bulbul:v4-flash``, and both
+    models accept all the options. A ping every 30 seconds keeps an idle socket open.
     """
 
     def __init__(
@@ -51,6 +53,7 @@ class SarvamTTSProvider(TTSProvider):
         min_buffer_size: int | None = None,
         max_chunk_length: int | None = None,
         connect: Callable = websockets.connect,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         if sample_rate not in (8000, 16000, 22050, 24000):
             raise ValueError(f"Sarvam synthesizes at 8000, 16000, 22050 or 24000 Hz, got {sample_rate}")
@@ -72,7 +75,13 @@ class SarvamTTSProvider(TTSProvider):
         self._connect = connect
 
         self.session = ProviderSession(
-            name="Sarvam TTS", open=self._open, handle=self.handle_message, rejection=rejection
+            name="Sarvam TTS",
+            open=self._open,
+            handle=self.handle_message,
+            rejection=rejection,
+            keep_alive={"type": TTSClientMessage.PING},
+            keep_alive_s=TTS_KEEP_ALIVE_S,
+            sleep=sleep,
         )
         self._pending_flushes = 0
 
@@ -80,7 +89,7 @@ class SarvamTTSProvider(TTSProvider):
         """The ``config`` message that the provider sends first on each socket."""
         data = {
             "model": self.model,
-            "target_language_code": self.language_code,
+            "language_code": self.language_code,
             "speaker": self.speaker,
             "output_audio_codec": "linear16",  # Raw PCM, because voxchain sends raw PCM to the client
             "speech_sample_rate": self.sample_rate,

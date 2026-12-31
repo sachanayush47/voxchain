@@ -164,3 +164,39 @@ async def test_a_handler_that_raises_session_rejected_ends_the_stream(plain_serv
     await asyncio.wait_for(reader, 1)
     assert events == [SessionClosed(reason="Session rejected: No credits")]
     assert len(plain_server.sockets) == 1
+
+
+async def test_a_keep_alive_goes_to_the_current_socket_and_stops_at_close(plain_server, settle):
+    ticks = asyncio.Queue()
+
+    async def sleep(seconds):
+        assert seconds == 20
+        await ticks.get()
+
+    session, opened = _session(plain_server, keep_alive={"type": "ping"}, keep_alive_s=20, sleep=sleep)
+    await session.connect()
+    events = []
+    reader = asyncio.create_task(_collect(session, events))
+    ticks.put_nowait(None)
+    await settle()
+    assert opened[0].sent == [{"type": "ping"}]
+
+    opened[0].drop()
+    await settle()
+    ticks.put_nowait(None)
+    await settle()
+    assert opened[1].sent == [{"type": "ping"}]  # One keep-alive loop for the whole session, across reconnects
+
+    await session.close()
+    ticks.put_nowait(None)
+    await settle()
+    assert opened[1].sent == [{"type": "ping"}]
+    await reader
+
+
+async def test_a_session_without_keep_alive_sends_nothing_by_itself(plain_server, settle):
+    session, opened = _session(plain_server)
+    await session.connect()
+    await settle()
+    assert opened[0].sent == []
+    await session.close()

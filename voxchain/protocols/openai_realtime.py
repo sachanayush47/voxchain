@@ -5,6 +5,7 @@ Other servers can use this protocol too, for example Azure OpenAI or a self-host
 
 import asyncio
 import json
+import re
 import time
 import urllib.parse
 from collections.abc import Callable
@@ -18,6 +19,8 @@ MAX_SESSION_AGE_S = 55 * 60
 HANDSHAKE_TIMEOUT_S = 10.0
 # Normal errors in a race with the server: a cancel after the response ended, or a create while one starts.
 EXPECTED_ERROR_CODES = frozenset({"conversation_already_has_active_response", "response_cancel_not_active"})
+# OpenAI rejects the full session configuration if a transcription keyword contains one of these characters.
+INVALID_KEYWORD = re.compile(r"[<>\r\n]")
 
 
 class ServerEvent(StrEnum):
@@ -62,6 +65,13 @@ class ItemType(StrEnum):
     MESSAGE = "message"
     FUNCTION_CALL = "function_call"
     FUNCTION_CALL_OUTPUT = "function_call_output"
+
+
+def check_keywords(keywords: list[str] | None) -> None:
+    """Raise ``ValueError`` for a transcription keyword that makes OpenAI reject the session."""
+    for keyword in keywords or []:
+        if INVALID_KEYWORD.search(keyword):
+            raise ValueError(f"Keywords must not contain '<', '>' or line breaks: {keyword!r}")
 
 
 async def open_session(

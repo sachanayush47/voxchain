@@ -199,6 +199,8 @@ class ProviderSession[E]:
     - ``rejection`` examines a connection error. It returns a reason if a reconnect cannot fix the error,
       or ``None``. HTTP 401, 402 and 403 are always rejections. ``handle`` can also raise
       :class:`SessionRejected` for an error message from the vendor.
+    - ``keep_alive`` is a message that the session sends every ``keep_alive_s`` seconds, for a vendor
+      that closes an idle socket. Each idle close costs a reconnect, and the reconnects count as failures.
 
     Events that the provider makes itself, for example from a local VAD, go in
     through :meth:`emit` and use the same stream. :meth:`replace` deliberately
@@ -214,6 +216,9 @@ class ProviderSession[E]:
         after_connect: Callable[[], Awaitable[None]] | None = None,
         after_message: Callable[[], Awaitable[None]] | None = None,
         rejection: Callable[[Exception], str | None] | None = None,
+        keep_alive: dict | None = None,
+        keep_alive_s: float = 30.0,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self.name = name
         self.socket = LiveSocket()
@@ -222,6 +227,10 @@ class ProviderSession[E]:
         self._after_connect = after_connect
         self._after_message = after_message
         self._rejection = rejection
+        self._keep_alive = keep_alive
+        self._keep_alive_s = keep_alive_s
+        self._sleep = sleep
+        self._keep_alive_task: asyncio.Task | None = None
         self._reconnecting = ReconnectingSession(name=name, read=self._read, reopen=self._reopen)
         self._events: asyncio.Queue = asyncio.Queue()
         self._generation = 0
@@ -231,6 +240,8 @@ class ProviderSession[E]:
         self.socket.attach(await self._open())
         if self._after_connect is not None:
             await self._after_connect()
+        if self._keep_alive is not None and self._keep_alive_task is None:
+            self._keep_alive_task = asyncio.create_task(self._send_keep_alive())
 
     def emit(self, event: E) -> None:
         """Add an event that the provider made itself to the stream."""
@@ -256,7 +267,14 @@ class ProviderSession[E]:
     async def close(self) -> None:
         """End the session permanently. It is safe to call this more than once."""
         self._reconnecting.close()
+        if self._keep_alive_task is not None:
+            self._keep_alive_task.cancel()
         await self.socket.close()
+
+    async def _send_keep_alive(self) -> None:
+        while not self.socket.closed:
+            await self._sleep(self._keep_alive_s)
+            await self.socket.send(self._keep_alive)
 
     async def _forward(self) -> None:
         try:

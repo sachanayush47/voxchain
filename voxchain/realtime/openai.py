@@ -19,6 +19,7 @@ from voxchain.protocols.openai_realtime import (
     ClientEvent,
     ItemType,
     ServerEvent,
+    check_keywords,
     open_session,
 )
 from voxchain.realtime.base import RealtimeProvider, ToolSpec
@@ -46,6 +47,7 @@ class OpenAIRealtimeProvider(RealtimeProvider):
     The provider replays the conversation as text into a new session after a connection
     failure or before the 60-minute limit (see :class:`~voxchain.realtime.history.ConversationHistory`).
     User turns replay from their transcripts. Thus, keep ``transcription_model`` set.
+    ``transcription_prompt`` and ``transcription_keywords`` make these transcripts more accurate.
 
     ``url`` connects the provider to another server that uses the OpenAI Realtime protocol,
     for example Azure OpenAI. ``headers`` adds other headers, for example a login that is not a Bearer token.
@@ -74,12 +76,15 @@ class OpenAIRealtimeProvider(RealtimeProvider):
         noise_reduction: str | None = None,
         transcription_model: str | None = "gpt-transcribe",
         transcription_languages: list[str] | None = None,
+        transcription_prompt: str | None = None,
+        transcription_keywords: list[str] | None = None,
         reasoning_effort: str | None = None,
         max_output_tokens: int | None = None,
         truncation: str | float | None = None,
         connect: Callable = websockets.connect,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        check_keywords(transcription_keywords)
         if turn_detection not in ("semantic_vad", "server_vad"):
             raise ValueError(f"Turn detection must be 'semantic_vad' or 'server_vad', got {turn_detection!r}")
         if isinstance(truncation, float) and not 0.0 <= truncation <= 1.0:
@@ -101,6 +106,8 @@ class OpenAIRealtimeProvider(RealtimeProvider):
         self.noise_reduction = noise_reduction
         self.transcription_model = transcription_model
         self.transcription_languages = transcription_languages
+        self.transcription_prompt = transcription_prompt
+        self.transcription_keywords = transcription_keywords
         self.reasoning_effort = reasoning_effort
         self.max_output_tokens = max_output_tokens
         self.truncation = truncation
@@ -145,7 +152,12 @@ class OpenAIRealtimeProvider(RealtimeProvider):
         if self.noise_reduction:
             audio_input["noise_reduction"] = {"type": self.noise_reduction}
         if self.transcription_model:
-            transcription = {"model": self.transcription_model, "languages": self.transcription_languages}
+            transcription = {
+                "model": self.transcription_model,
+                "languages": self.transcription_languages,
+                "prompt": self.transcription_prompt,
+                "keywords": self.transcription_keywords,
+            }
             audio_input["transcription"] = compact(transcription)
 
         config = {

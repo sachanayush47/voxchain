@@ -79,3 +79,17 @@ def test_interrupt_response_false_turns_off_barge_in_end_to_end():
     provider = OpenAIRealtimeProvider(api_key="test", interrupt_response=False)
     assert provider.interrupts_on_speech is False
     assert provider.session_config()["audio"]["input"]["turn_detection"]["interrupt_response"] is False
+
+
+def test_a_transcription_prompt_and_keywords_go_with_the_transcription_model():
+    config = _config(transcription_prompt="A call to a pet clinic.", transcription_keywords=["Vetic", "deworming"])
+    assert config["audio"]["input"]["transcription"] == {
+        "model": "gpt-transcribe",
+        "prompt": "A call to a pet clinic.",
+        "keywords": ["Vetic", "deworming"],
+    }
+
+
+def test_a_keyword_that_openai_rejects_fails_at_once():
+    with pytest.raises(ValueError, match="line breaks"):
+        OpenAIRealtimeProvider(api_key="test", transcription_keywords=["two\nlines"])

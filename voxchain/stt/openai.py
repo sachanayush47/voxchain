@@ -2,7 +2,6 @@
 
 import base64
 import logging
-import re
 from collections import deque
 from collections.abc import AsyncIterator, Callable
 
@@ -10,16 +9,13 @@ import websockets
 
 from voxchain.audio import PCM16Resampler
 from voxchain.protocols import compact
-from voxchain.protocols.openai_realtime import SAMPLE_RATE, URL, ClientEvent, ServerEvent, open_session
+from voxchain.protocols.openai_realtime import SAMPLE_RATE, URL, ClientEvent, ServerEvent, check_keywords, open_session
 from voxchain.session import ProviderSession
 from voxchain.stt.base import STTProvider
 from voxchain.stt.events import FinalTranscript, PartialTranscript, SpeechStarted, SpeechStopped, STTEvent
 from voxchain.vad.gate import SegmentAudio, SegmentEnded, SegmentStarted, VoiceActivityModel, VoiceGate
 
 logger = logging.getLogger(__name__)
-
-# OpenAI rejects the full session configuration if a keyword contains one of these characters.
-INVALID_KEYWORD = re.compile(r"[<>\r\n]")
 
 
 class OpenAISTTProvider(STTProvider):
@@ -64,9 +60,7 @@ class OpenAISTTProvider(STTProvider):
     ) -> None:
         if sample_rate not in (8000, 16000):
             raise ValueError(f"Sample rate must be 8000 or 16000 (the rates that the VAD supports), got {sample_rate}")
-        for keyword in keywords or []:
-            if INVALID_KEYWORD.search(keyword):
-                raise ValueError(f"Keywords must not contain '<', '>' or line breaks: {keyword!r}")
+        check_keywords(keywords)
         self.api_key = api_key
         self.url = url
         self.headers = headers

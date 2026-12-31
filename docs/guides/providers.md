@@ -29,7 +29,8 @@ Uses the Sarvam `bulbul` voices and streams them as raw PCM16.
 
 - `speaker` (required, and it must belong to the model), `language_code`, `model` (`"bulbul:v3"`).
 - `sample_rate`: 8000, 16000, 22050 or 24000.
-- `pace`, and options for each model: `temperature` and `dict_id` on v3, `pitch` and `loudness` on v2. If you do not set an option, Sarvam uses its default.
+- `pace`, `pitch`, `loudness`, `temperature` and `dict_id` (a pronunciation dictionary). The socket takes `bulbul:v3` and `bulbul:v4-flash`, and both models accept all of these options. If you do not set an option, Sarvam uses its default.
+- Sarvam closes an idle socket after 60 seconds, so the provider sends a ping every 30 seconds.
 - Sarvam cannot cancel synthesis on a socket. Thus, at a barge-in, the provider replaces the socket and discards all audio that the old socket still sends.
 
 ## OpenAISTTProvider

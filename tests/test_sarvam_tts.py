@@ -30,7 +30,7 @@ async def test_connecting_configures_raw_pcm_and_leaves_unset_options_to_sarvam(
             "type": "config",
             "data": {
                 "model": "bulbul:v3",
-                "target_language_code": "en-IN",
+                "language_code": "en-IN",
                 "speaker": "priya",
                 "output_audio_codec": "linear16",
                 "speech_sample_rate": 24000,
@@ -120,3 +120,17 @@ async def test_an_error_that_a_reconnect_can_fix_keeps_the_session(plain_server,
     assert events == [AudioChunk(b"\x01\x00")]
     await tts.disconnect()
     await reader
+
+
+async def test_an_idle_socket_gets_a_ping(plain_server, settle):
+    ticks = asyncio.Queue()
+
+    async def sleep(seconds):
+        await ticks.get()
+
+    tts = _tts(plain_server, sleep=sleep)
+    await tts.connect()
+    ticks.put_nowait(None)
+    await settle()
+    assert plain_server.sockets[0].sent[-1] == {"type": "ping"}
+    await tts.disconnect()

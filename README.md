@@ -97,7 +97,8 @@ Each provider takes keyword arguments. The signature is the full reference. Thes
 **`SarvamTTSProvider`** uses the Sarvam `bulbul` voices and streams them as raw PCM16.
 - `speaker` (required, and it must belong to the model), `language_code`, `model` (`"bulbul:v3"`).
 - `sample_rate`: 8000, 16000, 22050 or 24000.
-- `pace`, and options for each model: `temperature` and `dict_id` on v3, `pitch` and `loudness` on v2. If you do not set an option, Sarvam uses its default.
+- `pace`, `pitch`, `loudness`, `temperature` and `dict_id` (a pronunciation dictionary). The socket takes `bulbul:v3` and `bulbul:v4-flash`, and both models accept all of these options. If you do not set an option, Sarvam uses its default.
+- Sarvam closes an idle socket after 60 seconds, so the provider sends a ping every 30 seconds.
 - Sarvam cannot cancel synthesis on a socket. Thus, at a barge-in, the provider replaces the socket and discards all audio that the old socket still sends.
 
 **`OpenAISTTProvider`** uses OpenAI realtime transcription (`gpt-live-transcribe`). It needs the `vad` extra.
@@ -249,7 +250,7 @@ What the pipeline does:
 - **Reconnects:** after a connection loss, or before the 60-minute session limit of OpenAI, the provider replays the conversation into a new session.
 - **Transcripts:** pass `on_transcript=async def(role, text)` to receive the `"user"` and `"agent"` transcripts.
 
-Common settings: `model` (`"gpt-realtime-2.1"` or the cheaper `-mini`), `voice`, `turn_detection` (`"semantic_vad"` / `"server_vad"`), `interrupt_response`, `noise_reduction` (`"near_field"` / `"far_field"`), `reasoning_effort` (OpenAI recommends `"low"`), `truncation` (for example, `0.8` keeps 80% of the context when OpenAI trims it), and `url` / `headers` for [another server with the OpenAI protocol](#providers). `PipecatSmartTurnDetector` does not apply to this pipeline.
+Common settings: `model` (`"gpt-realtime-2.1"` or the cheaper `-mini`), `voice`, `turn_detection` (`"semantic_vad"` / `"server_vad"`), `interrupt_response`, `noise_reduction` (`"near_field"` / `"far_field"`), `transcription_prompt` and `transcription_keywords` (more accurate transcripts of the user), `reasoning_effort` (OpenAI recommends `"low"`), `truncation` (for example, `0.8` keeps 80% of the context when OpenAI trims it), and `url` / `headers` for [another server with the OpenAI protocol](#providers). `PipecatSmartTurnDetector` does not apply to this pipeline.
 
 `RealtimePipeline` also takes `audio_filters` (see [Audio filters](#audio-filters)). The server of the provider decides barge-in for this pipeline, from voice activity. Thus a filter is the main protection against noise. `OpenAIRealtimeProvider` also has `noise_reduction` and `eagerness` (for example `"low"`).
 

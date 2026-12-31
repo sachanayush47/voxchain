@@ -15,6 +15,8 @@ TTS_URL = "wss://api.sarvam.ai/text-to-speech/ws"
 FATAL_ERROR_CODES = frozenset({"401", "402", "403"})
 # Sarvam closes with 1003 when the account has no credits. A close code from 4000 to 4999 shows a bad parameter.
 FATAL_CLOSE_CODES = frozenset({1003, *range(4000, 5000)})
+# Sarvam closes a text-to-speech socket after 60 idle seconds, so a ping goes out well before that.
+TTS_KEEP_ALIVE_S = 30.0
 
 
 class STTServerMessage(StrEnum):
@@ -44,6 +46,7 @@ class TTSClientMessage(StrEnum):
     CONFIG = "config"
     TEXT = "text"
     FLUSH = "flush"
+    PING = "ping"
 
 
 class TTSServerMessage(StrEnum):
