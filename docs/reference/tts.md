@@ -17,3 +17,7 @@
 ## ElevenLabs provider
 
 ::: voxchain.tts.elevenlabs
+
+## Deepgram provider
+
+::: voxchain.tts.deepgram

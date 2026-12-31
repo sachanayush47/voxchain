@@ -11,6 +11,8 @@ Each provider takes keyword arguments. The signature in the API reference is the
 | [`OpenAIRealtimeProvider`][voxchain.realtime.openai.OpenAIRealtimeProvider] | Speech-to-speech | `gpt-realtime-2.1` |
 | [`ElevenLabsSTTProvider`][voxchain.stt.elevenlabs.ElevenLabsSTTProvider] | STT | `scribe_v2_realtime` |
 | [`ElevenLabsTTSProvider`][voxchain.tts.elevenlabs.ElevenLabsTTSProvider] | TTS | `eleven_flash_v2_5` |
+| [`DeepgramSTTProvider`][voxchain.stt.deepgram.DeepgramSTTProvider] | STT | `nova-3` |
+| [`DeepgramTTSProvider`][voxchain.tts.deepgram.DeepgramTTSProvider] | TTS | `aura-2-thalia-en` |
 
 All providers reconnect automatically when they lose their connection (5 attempts). Your callback receives `StreamClosed` only if all attempts fail. If the vendor rejects the session for a cause that a reconnect cannot fix (a bad API key, no credits, a bad parameter), the provider stops immediately and does not try again.
 
@@ -76,6 +78,25 @@ Uses the ElevenLabs voices on the multi-context websocket, and streams them as r
 - `extra_params` sends other parameters of the socket URL without change, for example `{"seed": 42}`. See [all ElevenLabs TTS parameters](https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-multi-stream-input).
 
 `host` selects a regional server, for example `wss://api.eu.residency.elevenlabs.io`. This applies to both ElevenLabs providers.
+
+## DeepgramSTTProvider
+
+Uses Deepgram live transcription with `nova-3`.
+
+- The VAD of Deepgram reports when speech starts (`SpeechStarted`). Deepgram finalizes the transcript in pieces, and the provider joins them into one `FinalTranscript` when Deepgram detects the end of speech (`speech_final`). `UtteranceEnd` ends the turn if that does not come.
+- `model` (`"nova-3"`), `language` (`"en"`; `"multi"` on nova-3 for several languages), `keyterms` (terms to recognize), `smart_format` (default `True`: punctuation, numbers and dates).
+- `endpointing` (default 500 ms) is the silence that ends speech. `utterance_end_ms` (default 1000, the minimum) is the longer gap for `UtteranceEnd`. `include_partials=True` gives partial transcripts.
+- `extra_params` sends other Deepgram parameters without change, for example `{"filler_words": True}`. See [all Deepgram STT parameters](https://developers.deepgram.com/reference/speech-to-text/listen-streaming).
+
+## DeepgramTTSProvider
+
+Uses the Deepgram Aura-2 voices, and streams them as raw PCM16.
+
+- `voice` (`"aura-2-thalia-en"`; Aura-2 has voices in English, Spanish, German, French, Dutch, Italian and Japanese), `speed` (0.7 to 1.5).
+- `sample_rate`: 8000, 16000, 24000, 32000 or 48000.
+- Deepgram starts on each sentence at once, and the provider asks for the end of the reply with one `Flush`. Deepgram takes a maximum of 20 flushes in a minute, so this keeps far below that limit.
+- At a barge-in, the provider sends `Clear` and discards all audio until Deepgram confirms it. Deepgram ends a socket after 60 minutes, so the provider replaces an idle socket before that.
+- `extra_params` sends other Deepgram parameters without change, for example `{"mip_opt_out": True}`. See [all Deepgram TTS parameters](https://developers.deepgram.com/reference/text-to-speech/speak-streaming).
 
 ## OpenAIRealtimeProvider
 

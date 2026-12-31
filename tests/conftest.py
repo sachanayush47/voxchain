@@ -18,6 +18,7 @@ class FakeSocket:
         self.url = url
         self.headers = headers
         self.sent: list[dict] = []
+        self.binary: list[bytes] = []  # Binary frames, for example raw audio
         self.incoming: asyncio.Queue = asyncio.Queue()
         self.closed = False
         if server.openai and server.created:
@@ -35,6 +36,9 @@ class FakeSocket:
     async def send(self, raw):
         if self.closed:
             raise websockets.ConnectionClosedError(None, None)
+        if isinstance(raw, bytes):
+            self.binary.append(raw)
+            return
         message = json.loads(raw)
         self.sent.append(message)
         if self.server.openai and message.get("type") == "session.update":

@@ -19,7 +19,7 @@ audio in ──▶ STTProvider ──▶ VoxchainPipeline ──▶ LangGraph ag
 7. **Memory:** after the cancelled agent turns end, the pipeline corrects the agent's checkpointed memory. A heard reply keeps only the estimated heard text. A merged turn goes away, because the merged text comes back as a new turn. The next reply waits for this correction.
 8. **Recovery:** if a barge-in gives no transcript within `recovery_delay` seconds after the speech ends, the agent receives `recovery_prompt` and asks the user to say it again.
 
-voxchain has no pipeline-level VAD, so the STT provider decides *when* `SpeechStarted` occurs. Tune barge-in on the provider: the `threshold` / `min_speech_duration_ms` of `SarvamSTTProvider`, or the `vad_threshold` / `vad_start_ms` of `OpenAISTTProvider`. ElevenLabs reports no voice activity, so `ElevenLabsSTTProvider` reports `SpeechStarted` at the first words of a segment.
+voxchain has no pipeline-level VAD, so the STT provider decides *when* `SpeechStarted` occurs. Tune barge-in on the provider: the `threshold` / `min_speech_duration_ms` of `SarvamSTTProvider`, the `endpointing` of `DeepgramSTTProvider`, or the `vad_threshold` / `vad_start_ms` of `OpenAISTTProvider`. ElevenLabs reports no voice activity, so `ElevenLabsSTTProvider` reports `SpeechStarted` at the first words of a segment.
 
 ## Speech-to-speech pipeline
 

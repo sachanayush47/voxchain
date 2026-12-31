@@ -22,6 +22,8 @@ The pieces that each provider composes.
 
 ::: voxchain.protocols.elevenlabs
 
+::: voxchain.protocols.deepgram
+
 ## Audio
 
 ::: voxchain.audio

@@ -200,3 +200,26 @@ async def test_a_session_without_keep_alive_sends_nothing_by_itself(plain_server
     await settle()
     assert opened[0].sent == []
     await session.close()
+
+
+async def test_binary_frames_reach_the_handler_as_bytes_and_go_out_as_bytes(plain_server, settle):
+    opened = []
+
+    async def open():
+        socket = await plain_server.connect("wss://example")
+        opened.append(socket)
+        return socket
+
+    session = ProviderSession(name="test", open=open, handle=lambda message: [message])
+    await session.connect()
+    events = []
+    reader = asyncio.create_task(_collect(session, events))
+    opened[0].incoming.put_nowait(b"\x01\x02")
+    opened[0].push(kind="text")
+    await settle()
+    assert events == [b"\x01\x02", {"kind": "text"}]
+
+    assert await session.socket.send(b"\x03")
+    assert opened[0].binary == [b"\x03"]
+    await session.close()
+    await reader

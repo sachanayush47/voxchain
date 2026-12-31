@@ -78,13 +78,16 @@ class LiveSocket:
         """Wait until there is a socket, or until the socket closes permanently."""
         await self._ready.wait()
 
-    async def send(self, payload: dict) -> bool:
-        """Send now if there is a socket, or discard the payload if not. The result shows if it went out."""
+    async def send(self, payload: dict | bytes) -> bool:
+        """Send now if there is a socket, or discard the payload if not. The result shows if it went out.
+
+        A dict goes out as JSON text. Bytes go out as a binary frame, for example raw audio.
+        """
         ws = self.ws
         if not self._ready.is_set() or ws is None:
             return False
         try:
-            await ws.send(json.dumps(payload))
+            await ws.send(payload if isinstance(payload, bytes) else json.dumps(payload))
             return True
         except websockets.ConnectionClosed:
             return False
@@ -193,7 +196,7 @@ class ProviderSession[E]:
     The provider supplies the vendor-specific parts:
 
     - ``open`` connects and configures a socket. It raises an error if the vendor rejects it.
-    - ``handle`` turns one decoded message into events.
+    - ``handle`` turns one message into events: a decoded JSON message, or the bytes of a binary frame.
     - ``after_connect`` runs once after each socket is live.
     - ``after_message`` runs after every message, for example to start the next request.
     - ``rejection`` examines a connection error. It returns a reason if a reconnect cannot fix the error,
@@ -212,7 +215,7 @@ class ProviderSession[E]:
         *,
         name: str,
         open: Callable[[], Awaitable],
-        handle: Callable[[dict], list[E]],
+        handle: Callable[[dict | bytes], list[E]],
         after_connect: Callable[[], Awaitable[None]] | None = None,
         after_message: Callable[[], Awaitable[None]] | None = None,
         rejection: Callable[[Exception], str | None] | None = None,
@@ -310,7 +313,7 @@ class ProviderSession[E]:
                 if generation != self._generation:
                     return
                 try:
-                    events = self._handle(json.loads(raw))
+                    events = self._handle(raw if isinstance(raw, bytes) else json.loads(raw))
                 except SessionRejected:
                     raise
                 except Exception:

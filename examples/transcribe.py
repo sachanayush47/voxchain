@@ -1,6 +1,6 @@
 """Print live transcripts and voice activity from the microphone, with STT only.
 
-Run: uv run -m examples.transcribe --provider sarvam   (or --provider openai, --provider elevenlabs)
+Run: uv run -m examples.transcribe --provider sarvam   (or openai, elevenlabs, deepgram)
 """
 
 import argparse
@@ -9,7 +9,7 @@ import logging
 import os
 
 from examples.common import MIC_RATE, microphone, require, setup
-from voxchain import ElevenLabsSTTProvider, OpenAISTTProvider, SarvamSTTProvider
+from voxchain import DeepgramSTTProvider, ElevenLabsSTTProvider, OpenAISTTProvider, SarvamSTTProvider
 from voxchain.session import SessionClosed
 from voxchain.stt import FinalTranscript, PartialTranscript, SpeechStarted, SpeechStopped
 
@@ -21,6 +21,9 @@ def build(provider: str):
         return OpenAISTTProvider(
             api_key=os.environ["OPENAI_API_KEY"], languages=["en"], sample_rate=MIC_RATE, include_partials=True
         )
+    if provider == "deepgram":
+        require("DEEPGRAM_API_KEY")
+        return DeepgramSTTProvider(api_key=os.environ["DEEPGRAM_API_KEY"], sample_rate=MIC_RATE, include_partials=True)
     if provider == "elevenlabs":
         require("ELEVENLABS_API_KEY")
         return ElevenLabsSTTProvider(
@@ -33,7 +36,7 @@ def build(provider: str):
 async def main() -> None:
     """Read the command line, then print events until Ctrl+C."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--provider", choices=["sarvam", "openai", "elevenlabs"], default="sarvam")
+    parser.add_argument("--provider", choices=["sarvam", "openai", "elevenlabs", "deepgram"], default="sarvam")
     args = parser.parse_args()
     setup(logging.INFO)
     stt = build(args.provider)

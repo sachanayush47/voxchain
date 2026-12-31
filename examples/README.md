@@ -12,6 +12,7 @@ Each example is a script that you can run. Each one uses your microphone and spe
    OPENAI_API_KEY=...
    ELEVENLABS_API_KEY=...
    ELEVENLABS_VOICE_ID=...   # A voice from your ElevenLabs voice library
+   DEEPGRAM_API_KEY=...
    GROQ_API_KEY=...
    ```
 
@@ -25,9 +26,10 @@ Each example is a script that you can run. Each one uses your microphone and spe
 | `sarvam_full.py` | All the features together: Sarvam STT and TTS, a Groq agent, `LoudnessGate` with Hush (or RNNoise without `HUSH_LIBRARY_PATH`), Smart Turn, the barge-in settings and all the output events. After the call, it prints the transcript and the latency of each turn, and saves the report and the audio in `sessions/`. | `SARVAM_API_KEY`, `GROQ_API_KEY` |
 | `openai.py` | `VoxchainPipeline`: OpenAI STT (with local Silero VAD), a Groq agent and OpenAI TTS. | `OPENAI_API_KEY`, `GROQ_API_KEY` |
 | `elevenlabs.py` | `VoxchainPipeline`: ElevenLabs STT, a Groq agent and ElevenLabs TTS, with Smart Turn. | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `GROQ_API_KEY` |
+| `deepgram.py` | `VoxchainPipeline`: Deepgram STT, a Groq agent and Deepgram TTS, with Smart Turn. | `DEEPGRAM_API_KEY`, `GROQ_API_KEY` |
 | `realtime_openai.py` | `RealtimePipeline`: one OpenAI Realtime model that hears, calls a LangChain tool and speaks. It prints the transcripts. | `OPENAI_API_KEY` |
-| `transcribe.py` | STT only: it prints voice activity and transcripts. Use `--provider sarvam`, `--provider openai` or `--provider elevenlabs`. | The key of the provider |
-| `speak.py` | TTS only: type a line of text and hear it. Use `--provider sarvam`, `--provider openai` or `--provider elevenlabs`. | The key of the provider, and `ELEVENLABS_VOICE_ID` for ElevenLabs |
+| `transcribe.py` | STT only: it prints voice activity and transcripts. Use `--provider sarvam`, `--provider openai`, `--provider elevenlabs` or `--provider deepgram`. | The key of the provider |
+| `speak.py` | TTS only: type a line of text and hear it. Use `--provider sarvam`, `--provider openai`, `--provider elevenlabs` or `--provider deepgram`. | The key of the provider, and `ELEVENLABS_VOICE_ID` for ElevenLabs |
 
 Run an example as a module from the repo root. Do not run the file directly (`uv run examples/openai.py`): then Python finds `examples/openai.py` before the real `openai` package.
 
@@ -37,7 +39,7 @@ uv run -m examples.sarvam_full
 uv run -m examples.transcribe --provider openai
 ```
 
-Add `--filter` to `sarvam.py`, `openai.py`, `elevenlabs.py` or `realtime_openai.py` to clean the microphone audio. Repeat it to chain filters in that order:
+Add `--filter` to `sarvam.py`, `openai.py`, `elevenlabs.py`, `deepgram.py` or `realtime_openai.py` to clean the microphone audio. Repeat it to chain filters in that order:
 
 ```bash
 uv run -m examples.openai --filter loudness --filter hush
