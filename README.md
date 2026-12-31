@@ -4,8 +4,11 @@
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](https://pypi.org/project/voxchain/)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/voxchain?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/voxchain)
 [![License](https://img.shields.io/pypi/l/voxchain)](https://github.com/sachanayush47/voxchain/blob/master/LICENSE)
+[![Tests](https://github.com/sachanayush47/voxchain/actions/workflows/ci.yml/badge.svg)](https://github.com/sachanayush47/voxchain/actions/workflows/ci.yml)
 
-A thin, event-driven Python library to build real-time voice agents on **LangChain / LangGraph**.
+**Give your LangGraph agent a voice.** voxchain is a thin, event-driven Python library to build real-time voice agents on **LangChain / LangGraph**.
+
+<!-- Demo: put a 30 to 60 second recording of a real call here (the agent speaks, the user interrupts it, the latency report). -->
 
 voxchain does the difficult parts of a voice conversation: audio streams in and out, turn-taking, barge-in and reconnects. You supply the "brain". You can build an agent in two ways:
 
@@ -13,6 +16,12 @@ voxchain does the difficult parts of a voice conversation: audio streams in and 
 - **`RealtimePipeline`** runs one speech-to-speech model. The model hears, reasons, calls your LangChain tools and speaks.
 
 Both pipelines send the same small set of events to your client, so your playback code works with each of them.
+
+**Why voxchain:**
+- **Your agent, unchanged.** Give a voice to any compiled LangGraph graph. You do not rewrite it for a voice framework.
+- **Barge-in on words, not noise.** The user interrupts the agent with real words. Background noise and short sounds such as "uh-huh" do not stop it.
+- **A report for each call.** The latency of each turn in stages, a timeline of events, the tool calls and a stereo recording.
+- **Many vendors, many languages.** Sarvam, OpenAI, ElevenLabs and Deepgram. Sarvam `saaras:v4` covers 20+ Indian languages.
 
 **Design goals:**
 - **Thin.** No transport bus, no call or room management. Providers report voice activity themselves.

@@ -5,7 +5,25 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "voxchain"
 version = "0.4.0"
-description = "A python library for building voice agents"
+description = "Give your LangGraph agent a voice: real-time voice agents with streaming STT and TTS, barge-in and speech-to-speech"
+keywords = [
+    "voice agent",
+    "voice ai",
+    "langchain",
+    "langgraph",
+    "speech-to-text",
+    "text-to-speech",
+    "stt",
+    "tts",
+    "barge-in",
+    "realtime",
+    "conversational ai",
+    "speech-to-speech",
+    "sarvam",
+    "deepgram",
+    "elevenlabs",
+    "openai realtime",
+]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

@@ -1,6 +1,6 @@
 # voxchain
 
-A thin, event-driven Python library to build real-time voice agents on **LangChain / LangGraph**.
+**Give your LangGraph agent a voice.** voxchain is a thin, event-driven Python library to build real-time voice agents on **LangChain / LangGraph**.
 
 voxchain does the difficult parts of a voice conversation: audio streams in and out, turn-taking, barge-in and reconnects. You supply the "brain". You can build an agent in two ways:
 
