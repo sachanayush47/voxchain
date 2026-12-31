@@ -51,3 +51,27 @@ Reads text aloud with `gpt-realtime-2.1-mini`. OpenAI names this model as the re
 ## OpenAIRealtimeProvider
 
 See [Speech-to-speech](speech-to-speech.md#settings).
+
+## Other servers with the OpenAI protocol
+
+`OpenAISTTProvider`, `OpenAITTSProvider` and `OpenAIRealtimeProvider` can connect to each server that uses the OpenAI Realtime protocol. Examples are Azure OpenAI and a self-hosted model. Set `url` to the address of the server:
+
+```python
+OpenAIRealtimeProvider(
+    api_key=AZURE_KEY,
+    url="wss://<resource>.openai.azure.com/openai/v1/realtime",
+    model="<deployment-name>",
+)
+```
+
+- The provider sends `api_key` as a Bearer token. A server without a key needs no `api_key`.
+- If a server needs a different login, send it in `headers`, for example `headers={"X-API-Key": key}`.
+- The provider adds `model=...` (or `intent=transcription` for STT) to the query of `url`. A value that is already in `url` wins.
+- The provider sends `session.update` immediately. It accepts `session.updated` or `transcription_session.updated` as the confirmation, so a server that sends no `session.created` also works.
+
+The server must obey these conditions:
+
+- It uses the event names of the GA protocol, for example `response.output_audio.delta`. A server with the beta names (`response.audio.delta`) connects, but no audio comes through.
+- It takes and sends PCM16 audio at 24 kHz.
+- For `OpenAIRealtimeProvider`, it supports truncate and delete of conversation items (for barge-in) and input transcription (for a reconnect).
+- It accepts the settings that the provider sends. Some defaults are specific to OpenAI: `voice="marin"`, `turn_detection="semantic_vad"` and `transcription_model="gpt-transcribe"`. If the server rejects one, the connect fails with the error of the server. Change the setting, for example `turn_detection="server_vad"`.

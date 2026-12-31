@@ -64,6 +64,7 @@ The settings that people usually change on [`OpenAIRealtimeProvider`][voxchain.r
 - `noise_reduction`: `"near_field"` or `"far_field"`.
 - `reasoning_effort`: OpenAI recommends `"low"`.
 - `truncation`: for example, `0.8` keeps 80% of the context when OpenAI trims it.
+- `url`, `headers`: connect to another server that uses the OpenAI Realtime protocol, for example Azure OpenAI. See [Other servers with the OpenAI protocol](providers.md#other-servers-with-the-openai-protocol).
 
 `PipecatSmartTurnDetector` does not apply to this pipeline.
 

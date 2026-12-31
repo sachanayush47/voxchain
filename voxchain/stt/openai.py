@@ -10,7 +10,7 @@ import websockets
 
 from voxchain.audio import PCM16Resampler
 from voxchain.protocols import compact
-from voxchain.protocols.openai_realtime import SAMPLE_RATE, ClientEvent, ServerEvent, open_session
+from voxchain.protocols.openai_realtime import SAMPLE_RATE, URL, ClientEvent, ServerEvent, open_session
 from voxchain.session import ProviderSession
 from voxchain.stt.base import STTProvider
 from voxchain.stt.events import FinalTranscript, PartialTranscript, SpeechStarted, SpeechStopped, STTEvent
@@ -35,12 +35,17 @@ class OpenAISTTProvider(STTProvider):
     The VAD ignores audio quieter than ``vad_min_volume_db`` (dBFS), for example
     a TV or music in the room. ``noise_reduction`` (``"near_field"`` or
     ``"far_field"``) makes OpenAI remove noise before it transcribes.
+
+    ``url`` connects the provider to another server that uses the OpenAI Realtime protocol,
+    for example Azure OpenAI. ``headers`` adds other headers, for example a login that is not a Bearer token.
     """
 
     def __init__(
         self,
         *,
-        api_key: str,
+        api_key: str | None = None,
+        url: str = URL,
+        headers: dict[str, str] | None = None,
         model: str = "gpt-live-transcribe",
         languages: list[str] | None = None,
         keywords: list[str] | None = None,
@@ -63,6 +68,8 @@ class OpenAISTTProvider(STTProvider):
             if INVALID_KEYWORD.search(keyword):
                 raise ValueError(f"Keywords must not contain '<', '>' or line breaks: {keyword!r}")
         self.api_key = api_key
+        self.url = url
+        self.headers = headers
         self.model = model
         self.languages = languages
         self.keywords = keywords
@@ -114,7 +121,12 @@ class OpenAISTTProvider(STTProvider):
 
     async def _open(self):
         ws = await open_session(
-            self._connect, api_key=self.api_key, session=self.session_config(), intent="transcription"
+            self._connect,
+            api_key=self.api_key,
+            url=self.url,
+            headers=self.headers,
+            session=self.session_config(),
+            intent="transcription",
         )
         self._order = TranscriptOrder()  # Segments from an old session never complete on this one
         logger.info(f"OpenAI STT connected | model={self.model}")

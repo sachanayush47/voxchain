@@ -20,7 +20,7 @@ class FakeSocket:
         self.sent: list[dict] = []
         self.incoming: asyncio.Queue = asyncio.Queue()
         self.closed = False
-        if server.openai:
+        if server.openai and server.created:
             self.push(type="session.created")
 
     def push(self, **message):
@@ -44,7 +44,7 @@ class FakeSocket:
             elif self.server.reject:
                 self.push(type="error", error={"code": "invalid_value", "message": "Bad voice"})
             else:
-                self.push(type="session.updated")
+                self.push(type=self.server.ready)
 
     async def recv(self):
         item = await self.incoming.get()
@@ -82,6 +82,8 @@ class FakeServer:
         self.refuse_with: Exception | None = None  # If set, each connect raises this error
         self.rejections = 0  # The number of handshakes to reject before the server accepts
         self.gate: asyncio.Event | None = None  # If set, each connect waits for this event
+        self.created = True  # Whether the server sends session.created when a socket opens
+        self.ready = "session.updated"  # The event that confirms a session.update
 
     async def connect(self, url, additional_headers=None, **kwargs):
         if self.gate is not None:

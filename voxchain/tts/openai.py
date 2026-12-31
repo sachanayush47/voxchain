@@ -14,6 +14,7 @@ from voxchain.protocols import compact
 from voxchain.protocols.openai_realtime import (
     MAX_SESSION_AGE_S,
     SAMPLE_RATE,
+    URL,
     ClientEvent,
     ItemType,
     ServerEvent,
@@ -41,6 +42,9 @@ class OpenAITTSProvider(TTSProvider):
     ``verify_transcript``, the provider compares the spoken words with the text
     and logs a mismatch. Only one response runs at a time. The provider speaks the
     sentences that arrive during a response together, in the next response.
+
+    ``url`` connects the provider to another server that uses the OpenAI Realtime protocol,
+    for example Azure OpenAI. ``headers`` adds other headers, for example a login that is not a Bearer token.
     """
 
     sample_rate = SAMPLE_RATE
@@ -48,7 +52,9 @@ class OpenAITTSProvider(TTSProvider):
     def __init__(
         self,
         *,
-        api_key: str,
+        api_key: str | None = None,
+        url: str = URL,
+        headers: dict[str, str] | None = None,
         model: str = "gpt-realtime-2.1-mini",
         voice: str = "marin",
         instructions: str | None = None,
@@ -59,6 +65,8 @@ class OpenAITTSProvider(TTSProvider):
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.api_key = api_key
+        self.url = url
+        self.headers = headers
         self.model = model
         self.voice = voice
         self.instructions = f"{VERBATIM_INSTRUCTIONS}\n\n{instructions}" if instructions else VERBATIM_INSTRUCTIONS
@@ -113,7 +121,14 @@ class OpenAITTSProvider(TTSProvider):
         await self.session.connect()
 
     async def _open(self):
-        ws = await open_session(self._connect, api_key=self.api_key, session=self.session_config(), model=self.model)
+        ws = await open_session(
+            self._connect,
+            api_key=self.api_key,
+            url=self.url,
+            headers=self.headers,
+            session=self.session_config(),
+            model=self.model,
+        )
         self._connected_at = self._clock()
         self._requested, self._active, self._discard = None, None, False  # A drop loses the current response
         logger.info(f"OpenAI TTS connected | model={self.model} | voice={self.voice}")

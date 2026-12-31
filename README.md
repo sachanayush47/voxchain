@@ -112,6 +112,18 @@ Each provider takes keyword arguments. The signature is the full reference. Thes
 - `voice` (OpenAI recommends `"marin"` or `"cedar"`), `instructions` (tone and pace), `speed`.
 - A realtime model has no "speak this text" call. Thus the provider tells the model to read the text word for word. With `verify_transcript=True` (the default), the provider logs a paraphrase as a warning.
 
+**Other servers with the OpenAI protocol.** The three OpenAI providers can connect to each server that uses the OpenAI Realtime protocol, for example Azure OpenAI or a self-hosted model. Set `url` to the address of the server:
+
+```python
+OpenAIRealtimeProvider(
+    api_key=AZURE_KEY,
+    url="wss://<resource>.openai.azure.com/openai/v1/realtime",
+    model="<deployment-name>",
+)
+```
+
+The provider sends `api_key` as a Bearer token. A server without a key needs no `api_key`. If a server needs a different login, send it in `headers`, for example `headers={"X-API-Key": key}`. A query value in `url` (for example `model=...`) wins over the value of the provider. The server must use the GA event names and 24 kHz PCM16 audio. See the [conditions in the providers guide](https://sachanayush47.github.io/voxchain/guides/providers/#other-servers-with-the-openai-protocol).
+
 All providers reconnect automatically when they lose their connection (5 attempts). Your callback receives `StreamClosed` only if all attempts fail. If the vendor rejects the session for a cause that a reconnect cannot fix (a bad API key, no credits, a bad parameter), the provider stops immediately and does not try again.
 
 ## How the cascaded pipeline works
@@ -224,7 +236,7 @@ What the pipeline does:
 - **Reconnects:** after a connection loss, or before the 60-minute session limit of OpenAI, the provider replays the conversation into a new session.
 - **Transcripts:** pass `on_transcript=async def(role, text)` to receive the `"user"` and `"agent"` transcripts.
 
-Common settings: `model` (`"gpt-realtime-2.1"` or the cheaper `-mini`), `voice`, `turn_detection` (`"semantic_vad"` / `"server_vad"`), `interrupt_response`, `noise_reduction` (`"near_field"` / `"far_field"`), `reasoning_effort` (OpenAI recommends `"low"`), and `truncation` (for example, `0.8` keeps 80% of the context when OpenAI trims it). `PipecatSmartTurnDetector` does not apply to this pipeline.
+Common settings: `model` (`"gpt-realtime-2.1"` or the cheaper `-mini`), `voice`, `turn_detection` (`"semantic_vad"` / `"server_vad"`), `interrupt_response`, `noise_reduction` (`"near_field"` / `"far_field"`), `reasoning_effort` (OpenAI recommends `"low"`), `truncation` (for example, `0.8` keeps 80% of the context when OpenAI trims it), and `url` / `headers` for [another server with the OpenAI protocol](#providers). `PipecatSmartTurnDetector` does not apply to this pipeline.
 
 `RealtimePipeline` also takes `audio_filters` (see [Audio filters](#audio-filters)). The server of the provider decides barge-in for this pipeline, from voice activity. Thus a filter is the main protection against noise. `OpenAIRealtimeProvider` also has `noise_reduction` and `eagerness` (for example `"low"`).
 

@@ -15,6 +15,7 @@ from voxchain.protocols.openai_realtime import (
     EXPECTED_ERROR_CODES,
     MAX_SESSION_AGE_S,
     SAMPLE_RATE,
+    URL,
     ClientEvent,
     ItemType,
     ServerEvent,
@@ -45,6 +46,9 @@ class OpenAIRealtimeProvider(RealtimeProvider):
     The provider replays the conversation as text into a new session after a connection
     failure or before the 60-minute limit (see :class:`~voxchain.realtime.history.ConversationHistory`).
     User turns replay from their transcripts. Thus, keep ``transcription_model`` set.
+
+    ``url`` connects the provider to another server that uses the OpenAI Realtime protocol,
+    for example Azure OpenAI. ``headers`` adds other headers, for example a login that is not a Bearer token.
     """
 
     input_sample_rate = SAMPLE_RATE
@@ -53,7 +57,9 @@ class OpenAIRealtimeProvider(RealtimeProvider):
     def __init__(
         self,
         *,
-        api_key: str,
+        api_key: str | None = None,
+        url: str = URL,
+        headers: dict[str, str] | None = None,
         instructions: str = "",
         model: str = "gpt-realtime-2.1",
         voice: str = "marin",
@@ -79,6 +85,8 @@ class OpenAIRealtimeProvider(RealtimeProvider):
         if isinstance(truncation, float) and not 0.0 <= truncation <= 1.0:
             raise ValueError(f"A truncation retention ratio must be between 0 and 1, got {truncation}")
         self.api_key = api_key
+        self.url = url
+        self.headers = headers
         self.instructions = instructions
         self.model = model
         self.voice = voice
@@ -188,7 +196,14 @@ class OpenAIRealtimeProvider(RealtimeProvider):
             self.responses.response_done(lost)
             self.session.emit(ResponseDone(response_id=lost, status="failed"))
         started = self._clock()
-        ws = await open_session(self._connect, api_key=self.api_key, session=self.session_config(), model=self.model)
+        ws = await open_session(
+            self._connect,
+            api_key=self.api_key,
+            url=self.url,
+            headers=self.headers,
+            session=self.session_config(),
+            model=self.model,
+        )
         history = self.history_items()
         try:
             for item in history:

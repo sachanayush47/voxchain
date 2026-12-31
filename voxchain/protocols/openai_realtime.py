@@ -1,4 +1,7 @@
-"""The wire vocabulary of the OpenAI Realtime API, which the OpenAI STT, TTS and speech-to-speech providers share."""
+"""The wire vocabulary of the OpenAI Realtime API, which the OpenAI STT, TTS and speech-to-speech providers share.
+
+Other servers can use this protocol too, for example Azure OpenAI or a self-hosted model.
+"""
 
 import asyncio
 import json
@@ -20,8 +23,8 @@ EXPECTED_ERROR_CODES = frozenset({"conversation_already_has_active_response", "r
 class ServerEvent(StrEnum):
     """Event types from OpenAI that voxchain uses."""
 
-    SESSION_CREATED = "session.created"
     SESSION_UPDATED = "session.updated"
+    TRANSCRIPTION_SESSION_UPDATED = "transcription_session.updated"
     INPUT_AUDIO_BUFFER_SPEECH_STARTED = "input_audio_buffer.speech_started"
     INPUT_AUDIO_BUFFER_SPEECH_STOPPED = "input_audio_buffer.speech_stopped"
     INPUT_AUDIO_BUFFER_COMMITTED = "input_audio_buffer.committed"
@@ -34,6 +37,10 @@ class ServerEvent(StrEnum):
     RESPONSE_OUTPUT_ITEM_DONE = "response.output_item.done"
     RESPONSE_DONE = "response.done"
     ERROR = "error"
+
+
+# Servers that copy the older beta protocol confirm a transcription session with transcription_session.updated
+SESSION_READY = frozenset({ServerEvent.SESSION_UPDATED, ServerEvent.TRANSCRIPTION_SESSION_UPDATED})
 
 
 class ClientEvent(StrEnum):
@@ -57,35 +64,46 @@ class ItemType(StrEnum):
     FUNCTION_CALL_OUTPUT = "function_call_output"
 
 
-async def open_session(connect: Callable, *, api_key: str, session: dict, **query: str):
-    """Connect, configure a session and return the open socket. Raise an error if OpenAI rejects the configuration.
+async def open_session(
+    connect: Callable,
+    *,
+    session: dict,
+    api_key: str | None = None,
+    url: str = URL,
+    headers: dict[str, str] | None = None,
+    **query: str,
+):
+    """Connect to ``url``, configure a session and return the open socket. Raise an error if the server rejects it.
 
-    ``query`` becomes the query string of the URL: ``model=...`` for a conversation,
-    or ``intent="transcription"`` for a transcription session.
+    ``query`` goes into the query string of ``url``: ``model=...`` for a conversation, or
+    ``intent="transcription"`` for a transcription session. A value in ``url`` wins. The
+    function sends ``api_key`` as a Bearer token if it is set, and adds ``headers``.
     """
+    parts = urllib.parse.urlsplit(url)
+    query = {**query, **dict(urllib.parse.parse_qsl(parts.query))}
     ws = await connect(
-        f"{URL}?{urllib.parse.urlencode(query)}",
-        additional_headers={"Authorization": f"Bearer {api_key}"},
+        urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(query))),
+        additional_headers={**({"Authorization": f"Bearer {api_key}"} if api_key else {}), **(headers or {})},
         max_size=None,
     )
     try:
-        await _expect(ws, ServerEvent.SESSION_CREATED)
+        # Some servers send no session.created, so the update goes first and only the confirmation counts
         await ws.send(json.dumps({"type": ClientEvent.SESSION_UPDATE, "session": session}))
         # A rejected configuration must show now, because during a call it is too late to use a fallback.
-        await _expect(ws, ServerEvent.SESSION_UPDATED)
+        await _expect_ready(ws)
     except BaseException:
         await ws.close()
         raise
     return ws
 
 
-async def _expect(ws, event_type: ServerEvent) -> None:
+async def _expect_ready(ws) -> None:
     deadline = time.monotonic() + HANDSHAKE_TIMEOUT_S
     while True:
         raw = await asyncio.wait_for(ws.recv(), timeout=max(0.01, deadline - time.monotonic()))
         event = json.loads(raw)
-        if event.get("type") == event_type:
+        if event.get("type") in SESSION_READY:
             return
         if event.get("type") == ServerEvent.ERROR:
             error = event.get("error", {})
-            raise ConnectionError(f"OpenAI Realtime rejected the session: {error.get('message')} ({error.get('code')})")
+            raise ConnectionError(f"Realtime server rejected the session: {error.get('message')} ({error.get('code')})")
