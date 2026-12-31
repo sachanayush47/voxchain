@@ -17,7 +17,7 @@ from voxchain.stt import DeepgramSTTProvider, ElevenLabsSTTProvider, OpenAISTTPr
 from voxchain.tts import DeepgramTTSProvider, ElevenLabsTTSProvider, OpenAITTSProvider, SarvamTTSProvider, TTSProvider
 from voxchain.turn import EndOfTurnDetector, PipecatSmartTurnDetector
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 
 __all__ = [
     "DeepgramSTTProvider",
