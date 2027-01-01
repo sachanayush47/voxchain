@@ -10,7 +10,7 @@ uv run ruff format .        # Format
 uv run pre-commit install   # Do this once for each clone: lint and format at each commit
 ```
 
-The `examples/` folder has scripts that use your microphone and speakers.
+The `examples/` folder has apps that you can run: a quickstart, an agent with tools, a web app and a Twilio phone agent. See `examples/README.md`.
 
 To build these docs locally, run `uv sync --extra docs && uv run mkdocs serve`. The command `uv run mkdocs build --strict` must pass with no warnings.
 

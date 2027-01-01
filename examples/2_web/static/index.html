@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>voxchain web example</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1rem; color: #222; }
+    button { font-size: 1.1rem; padding: 0.6rem 1.4rem; border-radius: 0.5rem; border: 1px solid #888; cursor: pointer; }
+    #status { color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Talk to the agent</h1>
+  <p>Press Start, allow the microphone, and speak. Talk over the agent to interrupt it.</p>
+  <button id="toggle">Start</button>
+  <p id="status">Not connected</p>
+
+<script>
+// Converts the microphone audio to 16 kHz PCM16 and posts one chunk every 100 ms.
+const WORKLET = `
+class Microphone extends AudioWorkletProcessor {
+  constructor() { super(); this.step = sampleRate / 16000; this.position = 0; this.samples = []; }
+  process([input]) {
+    const channel = input[0];
+    if (!channel) return true;
+    for (; this.position < channel.length; this.position += this.step) {
+      const value = Math.max(-1, Math.min(1, channel[Math.floor(this.position)]));
+      this.samples.push(value < 0 ? value * 0x8000 : value * 0x7fff);
+    }
+    this.position -= channel.length;
+    if (this.samples.length >= 1600) {
+      this.port.postMessage(Int16Array.from(this.samples).buffer);
+      this.samples = [];
+    }
+    return true;
+  }
+}
+registerProcessor("microphone", Microphone);`;
+
+const button = document.getElementById("toggle");
+const setStatus = (text) => { document.getElementById("status").textContent = text; };
+let socket, microphone, context, agentRate = 24000, nextStart = 0, sources = [];
+
+async function start() {
+  // The browser removes the echo of the agent, so the agent does not hear itself.
+  microphone = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  });
+  context = new AudioContext();
+  await context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+  const worklet = new AudioWorkletNode(context, "microphone");
+  context.createMediaStreamSource(microphone).connect(worklet);
+
+  socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  socket.binaryType = "arraybuffer";
+  worklet.port.onmessage = (event) => { if (socket.readyState === WebSocket.OPEN) socket.send(event.data); };
+  socket.onmessage = (event) => (typeof event.data === "string" ? control(JSON.parse(event.data)) : play(event.data));
+  socket.onclose = () => stop("Disconnected");
+  button.textContent = "Stop";
+  setStatus("Connecting");
+}
+
+function control(message) {
+  if (message.type === "start") { agentRate = message.sample_rate; setStatus("Listening"); }
+  if (message.type === "stop") { interrupt(); setStatus("Interrupted. Listening"); }
+  if (message.type === "reply_finished") setStatus("Listening");
+  if (message.type === "closed") setStatus(`Closed: ${message.reason}`);
+}
+
+// Queue each chunk right after the one before it, so the reply plays without gaps.
+function play(data) {
+  const pcm = new Int16Array(data, 0, Math.floor(data.byteLength / 2));
+  const buffer = context.createBuffer(1, pcm.length, agentRate);
+  const channel = buffer.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 0x8000;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  nextStart = Math.max(nextStart, context.currentTime);
+  source.start(nextStart);
+  nextStart += buffer.duration;
+  sources.push(source);
+  source.onended = () => { sources = sources.filter((other) => other !== source); };
+  setStatus("Agent speaking");
+}
+
+// A barge-in: stop the reply now and discard the audio that waits in the queue.
+function interrupt() {
+  sources.forEach((source) => source.stop());
+  sources = [];
+  nextStart = 0;
+}
+
+function stop(reason = "Not connected") {
+  socket?.close();
+  microphone?.getTracks().forEach((track) => track.stop());
+  context?.close();
+  socket = microphone = context = undefined;
+  sources = [];
+  nextStart = 0;
+  button.textContent = "Start";
+  setStatus(reason);
+}
+
+button.onclick = () => (socket ? stop() : start().catch((error) => stop(`Error: ${error.message}`)));
+</script>
+</body>
+</html>

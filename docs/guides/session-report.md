@@ -24,7 +24,7 @@ finally:
     Path("call.wav").write_bytes(report.audio.stereo_wav())
 ```
 
-You can call `report()` during the call too. It gives a copy of the session until that time. The `sarvam_full` example saves the report and the audio of each call in `sessions/`.
+You can call `report()` during the call too. It gives a copy of the session until that time. Example 1 (`examples/1_agent_with_tools`) saves the report and the audio of each call in `sessions/`.
 
 All times are seconds from the start of the session. `started_at` is the Unix time of the start. `close_reason` tells why the session ended:
 

@@ -80,7 +80,14 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-The [`examples/`](https://github.com/sachanayush47/voxchain/tree/master/examples) folder has complete versions that you can run, with your microphone and speakers. There is one example for each pipeline and provider, one example with all the features (`sarvam_full.py`), and STT-only and TTS-only examples. For example, run `uv run -m examples.sarvam` or `uv run -m examples.realtime_openai`.
+The [`examples/`](https://github.com/sachanayush47/voxchain/tree/master/examples) folder has complete apps that you can run:
+
+- **Quickstart:** the smallest agent, on your microphone and speaker.
+- **Agent with tools:** a pet clinic receptionist that books appointments, with the main settings and the report of the call.
+- **Web app:** a FastAPI server and a browser page.
+- **Phone calls:** the same agent on Twilio.
+
+Each one works with Sarvam, OpenAI, ElevenLabs or Deepgram. For example, run `uv run -m examples.0_quickstart --provider deepgram`.
 
 ### What your callback receives
 

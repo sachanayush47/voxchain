@@ -1,56 +1,39 @@
 # Examples
 
-Each example is a script that you can run. Each one uses your microphone and speakers through `sounddevice`. Use headphones, or the agent can hear itself.
+Each example is a folder that you can run. Each one shows a real use of voxchain, and each one works with Sarvam, OpenAI, ElevenLabs or Deepgram for STT and TTS (`--provider`).
+
+| Example | What it shows |
+|---|---|
+| [Example 0: Quickstart](0_quickstart/) | The smallest voice agent: your microphone, your speaker, and a LangGraph agent. About 30 lines. |
+| [Example 1: A multi-agent graph](1_agent_with_tools/) | The phone line of a pet clinic as a LangGraph `StateGraph`: a reception agent and a booking agent with nodes, edges, tools and handoffs. Also memory, a greeting, an end-call tool, Smart Turn, the barge-in settings and the report of the call. |
+| [Example 2: Web app](2_web/) | A voice agent in the browser: a FastAPI server and one web page, with the audio on a WebSocket. |
+| [Example 3: Phone calls](3_twilio/) | The graph of Example 1 on real phone calls through Twilio, with the conversion to and from phone audio (mu-law). |
+
+[`shared/`](shared/) has the small helpers that the examples use: the providers by vendor name, the LLM, the microphone and the speaker. If you copy an example into your own project, copy `shared/` too, or use your own code for these parts.
 
 ## Setup
 
-1. Install the dev dependencies: `uv sync`.
-2. Put the API keys in a `.env` file at the repo root:
+1. Install the dev dependencies from the repo root: `uv sync`.
+2. Put the API keys in a `.env` file at the repo root. Each example needs `GROQ_API_KEY` (for the LLM) and the key of the vendor that you use:
 
    ```
-   SARVAM_API_KEY=...
-   OPENAI_API_KEY=...
-   ELEVENLABS_API_KEY=...
-   ELEVENLABS_VOICE_ID=...   # A voice from your ElevenLabs voice library
-   DEEPGRAM_API_KEY=...
    GROQ_API_KEY=...
+   DEEPGRAM_API_KEY=...       # --provider deepgram (the default)
+   SARVAM_API_KEY=...         # --provider sarvam
+   OPENAI_API_KEY=...         # --provider openai
+   ELEVENLABS_API_KEY=...     # --provider elevenlabs
+   ELEVENLABS_VOICE_ID=...    # A voice from your ElevenLabs voice library
    ```
 
-   Each example needs only the keys in the table below.
+3. Run an example as a module from the repo root:
 
-## The examples
+   ```bash
+   uv run -m examples.0_quickstart --provider deepgram
+   uv run -m examples.1_agent_with_tools
+   uv run -m examples.2_web
+   uv run -m examples.3_twilio
+   ```
 
-| Example | What it shows | Keys |
-|---|---|---|
-| `sarvam.py` | `VoxchainPipeline`: Sarvam STT, a Groq agent with a time tool, and Sarvam TTS. The Smart Turn model checks the end of each turn. | `SARVAM_API_KEY`, `GROQ_API_KEY` |
-| `sarvam_full.py` | All the features together: Sarvam STT and TTS, a Groq agent, `LoudnessGate` with Hush (or RNNoise without `HUSH_LIBRARY_PATH`), Smart Turn, the barge-in settings and all the output events. After the call, it prints the transcript and the latency of each turn, and saves the report and the audio in `sessions/`. | `SARVAM_API_KEY`, `GROQ_API_KEY` |
-| `openai.py` | `VoxchainPipeline`: OpenAI STT (with local Silero VAD), a Groq agent and OpenAI TTS. | `OPENAI_API_KEY`, `GROQ_API_KEY` |
-| `elevenlabs.py` | `VoxchainPipeline`: ElevenLabs STT, a Groq agent and ElevenLabs TTS, with Smart Turn. | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `GROQ_API_KEY` |
-| `deepgram.py` | `VoxchainPipeline`: Deepgram STT, a Groq agent and Deepgram TTS, with Smart Turn. | `DEEPGRAM_API_KEY`, `GROQ_API_KEY` |
-| `realtime_openai.py` | `RealtimePipeline`: one OpenAI Realtime model that hears, calls a LangChain tool and speaks. It prints the transcripts. | `OPENAI_API_KEY` |
-| `transcribe.py` | STT only: it prints voice activity and transcripts. Use `--provider sarvam`, `--provider openai`, `--provider elevenlabs` or `--provider deepgram`. | The key of the provider |
-| `speak.py` | TTS only: type a line of text and hear it. Use `--provider sarvam`, `--provider openai`, `--provider elevenlabs` or `--provider deepgram`. | The key of the provider, and `ELEVENLABS_VOICE_ID` for ElevenLabs |
+Use headphones with the microphone examples. If you do not, the agent hears itself and interrupts its own reply. The browser example removes the echo itself.
 
-Run an example as a module from the repo root. Do not run the file directly (`uv run examples/openai.py`): then Python finds `examples/openai.py` before the real `openai` package.
-
-```bash
-uv run -m examples.sarvam
-uv run -m examples.sarvam_full
-uv run -m examples.transcribe --provider openai
-```
-
-Add `--filter` to `sarvam.py`, `openai.py`, `elevenlabs.py`, `deepgram.py` or `realtime_openai.py` to clean the microphone audio. Repeat it to chain filters in that order:
-
-```bash
-uv run -m examples.openai --filter loudness --filter hush
-```
-
-| Filter | What it removes |
-|---|---|
-| `rnnoise` | Steady background noise (fans, traffic, hum) |
-| `hush` | Background noise and other voices. Set `HUSH_LIBRARY_PATH` to the `weya_nc` library (see `HushFilter`) |
-| `loudness` | Audio much quieter than your voice, for example a person across the room |
-
-Ask "What time is it?" to see the agent call its tool. Speak while the agent speaks to see barge-in. Press Ctrl+C to stop.
-
-`common.py` holds the shared parts: the microphone, the speaker, the `.env` file, the logs and the Groq agent.
+The examples use `openai/gpt-oss-120b` on Groq through `examples/shared/llm.py`. A free Groq account allows 100 requests a day for this model, and Example 1 uses two or three requests for each turn of the caller. To use another LLM, change `chat_model()` to return any LangChain chat model.
