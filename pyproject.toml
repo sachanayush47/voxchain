@@ -67,15 +67,12 @@ smart-turn = [
     "onnxruntime>=1.30.0",
     "transformers>=5.18.0",
 ]
-noise = [
-    "pyrnnoise>=0.4.5",
-]
 hush = [
     "huggingface-hub>=1.33.0",
     "numpy>=2.5.3",
 ]
 all = [
-    "voxchain[vad,smart-turn,noise,hush]",
+    "voxchain[vad,smart-turn,hush]",
 ]
 
 [tool.setuptools.packages.find]
@@ -89,7 +86,7 @@ dev = [
     "pytest-asyncio>=1.2.0",
     "sounddevice>=0.5.5",
     "python-dotenv>=1.2.2",
-    "voxchain[vad,smart-turn,noise,hush]",
+    "voxchain[vad,smart-turn,hush]",
     "ruff>=0.17.6",
     "fastapi>=0.170.9",
     "uvicorn>=0.58.0",
