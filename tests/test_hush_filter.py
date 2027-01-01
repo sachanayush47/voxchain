@@ -1,6 +1,8 @@
 """HushFilter: it sends whole frames to the native weya_nc library and shares one model between filters."""
 
 import gc
+import hashlib
+from pathlib import Path
 
 import pytest
 
@@ -73,3 +75,79 @@ def test_the_session_is_freed_when_the_filter_is_garbage():
     del hush
     gc.collect()
     assert library.freed == [101]
+
+
+LIBRARY = b"\x7fELF fake weya_nc library"
+
+
+class Fetcher:
+    """A fake download that counts its calls and returns ``data``."""
+
+    def __init__(self, data=LIBRARY):
+        self.data = data
+        self.urls = []
+
+    def __call__(self, url):
+        self.urls.append(url)
+        return self.data
+
+
+def prebuilt(cache, fetch, machine="x86_64"):
+    """Find the library with the fake library pinned as the Linux x86_64 library."""
+    from voxchain.filters.hush import prebuilt_library
+
+    libraries = {("Linux", "x86_64"): ("libweya_nc.so", hashlib.sha256(LIBRARY).hexdigest())}
+    return prebuilt_library(cache=cache, libraries=libraries, system="Linux", machine=machine, fetch=fetch)
+
+
+def test_the_library_downloads_once_and_then_comes_from_the_cache(tmp_path):
+    from voxchain.filters.hush import HUSH_LIBRARY_URL
+
+    fetch = Fetcher()
+    first = prebuilt(tmp_path, fetch)
+    second = prebuilt(tmp_path, fetch)
+
+    assert first == second
+    assert Path(first).read_bytes() == LIBRARY
+    assert fetch.urls == [HUSH_LIBRARY_URL + "libweya_nc.so"]
+
+
+def test_a_download_that_does_not_match_the_pinned_hash_is_refused(tmp_path):
+    with pytest.raises(RuntimeError, match="pinned hash"):
+        prebuilt(tmp_path, Fetcher(b"changed"))
+
+    assert not list(tmp_path.rglob("libweya_nc.so"))
+
+
+def test_a_damaged_cached_library_downloads_again(tmp_path):
+    path = prebuilt(tmp_path, Fetcher())
+    Path(path).write_bytes(b"half a file")
+    fetch = Fetcher()
+
+    assert prebuilt(tmp_path, fetch) == path
+    assert len(fetch.urls) == 1
+
+
+def test_a_platform_with_no_prebuilt_library_says_to_build_it(tmp_path):
+    with pytest.raises(RuntimeError, match="library_path"):
+        prebuilt(tmp_path, Fetcher(), machine="aarch64")
+
+
+def test_each_pinned_library_has_a_sha256_hash_and_a_unique_file():
+    from voxchain.filters.hush import HUSH_LIBRARIES
+
+    names = [name for name, _ in HUSH_LIBRARIES.values()]
+    assert len(set(names)) == len(names)
+    assert all(len(digest) == 64 and int(digest, 16) >= 0 for _, digest in HUSH_LIBRARIES.values())
+
+
+def test_a_filter_with_no_library_path_uses_the_prebuilt_library():
+    library = FakeLibrary()
+    paths = []
+
+    def load(path):
+        paths.append(path)
+        return library
+
+    HushFilter(model_path="model.tar.gz", load_library=load, find_library=lambda: "cache/libweya_nc.so")
+    assert paths == ["cache/libweya_nc.so"]
