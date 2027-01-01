@@ -9,6 +9,8 @@ permissions:
 
 jobs:
   test:
+    # Only version releases publish to PyPI. The Hush libraries have their own releases (hush-libs-*).
+    if: startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     strategy:
       matrix:

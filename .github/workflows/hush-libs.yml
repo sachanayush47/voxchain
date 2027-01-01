@@ -1,0 +1,108 @@
+name: Hush libraries
+
+# Builds the native weya_nc library of Hush from its source for each platform, and publishes the files as a
+# GitHub release. HushFilter downloads them from that release. Push a tag such as hush-libs-2 to start it.
+on:
+  push:
+    tags: ["hush-libs-*"]
+
+permissions:
+  contents: read
+
+env:
+  # The Hush source that the libraries come from. Change it only with the pinned hashes in voxchain/filters/hush.py.
+  HUSH_COMMIT: 9f6414e91461a8f4bdf9840c0cdcdcb7da986339
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-latest, target: aarch64-apple-darwin, built: libweya_nc.dylib, file: libweya_nc-macos-arm64.dylib}
+          - {runner: macos-latest, target: x86_64-apple-darwin, built: libweya_nc.dylib, file: libweya_nc-macos-x86_64.dylib, python: arch -x86_64 python3}
+          - {runner: ubuntu-22.04, target: x86_64-unknown-linux-gnu, built: libweya_nc.so, file: libweya_nc-linux-x86_64.so}
+          - {runner: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, built: libweya_nc.so, file: libweya_nc-linux-aarch64.so}
+          - {runner: windows-2022, target: x86_64-pc-windows-msvc, built: weya_nc.dll, file: weya_nc-windows-x86_64.dll}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the Hush source
+        run: |
+          git init -q hush && cd hush
+          git remote add origin https://github.com/pulp-vision/Hush.git
+          git sparse-checkout set native
+          git fetch -q --depth 1 --filter=blob:none origin "$HUSH_COMMIT"
+          git checkout -q FETCH_HEAD
+
+      - name: Build
+        working-directory: hush/native/weya_nc_build/weya_nc
+        run: |
+          rustup target add ${{ matrix.target }}
+          cargo build --release --locked --target ${{ matrix.target }}
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp target/${{ matrix.target }}/release/${{ matrix.built }} "$GITHUB_WORKSPACE/out/${{ matrix.file }}"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # The Intel build runs on the Apple silicon runner through Rosetta, with the universal Python as x86_64
+      - name: Check that the library removes noise
+        env:
+          PYTHON: ${{ matrix.python || 'python' }}
+        run: |
+          $PYTHON -m pip install -q ".[hush]"
+          $PYTHON - "out/${{ matrix.file }}" <<'EOF'
+          import sys
+
+          import numpy as np
+
+          from voxchain.audio import rms_db
+          from voxchain.filters import HushFilter
+
+          hush = HushFilter(library_path=sys.argv[1])
+          noise = np.random.default_rng(0).normal(0, 900, 32000).astype(np.int16).tobytes()
+          out = b"".join(hush.process(noise[i : i + 3200]) for i in range(0, len(noise), 3200))
+          before, after = rms_db(noise), rms_db(out[16000:])
+          print(f"Noise: {before:.1f} dBFS -> {after:.1f} dBFS")
+          assert after < before - 20, "Hush did not remove the noise"
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: out/${{ matrix.file }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Add the licences and the hashes
+        working-directory: out
+        run: |
+          base=https://raw.githubusercontent.com/pulp-vision/Hush/$HUSH_COMMIT
+          curl -fsSL "$base/LICENSE" -o LICENSE-Hush
+          curl -fsSL "$base/native/weya_nc_build/vendor/deep_filter/LICENSE-MIT" -o LICENSE-DeepFilterNet-MIT
+          curl -fsSL "$base/native/weya_nc_build/vendor/deep_filter/LICENSE-APACHE" -o LICENSE-DeepFilterNet-APACHE
+          sha256sum libweya_nc-* weya_nc-* > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --latest=false \
+            --title "Hush libraries ($GITHUB_REF_NAME)" \
+            --notes "The native weya_nc library of [Hush](https://github.com/pulp-vision/Hush), built by the Hush libraries workflow from Hush commit $HUSH_COMMIT. HushFilter downloads these files. They are not a voxchain version."
