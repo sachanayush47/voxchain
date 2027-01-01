@@ -1,6 +1,9 @@
 # Audio filters
 
-Audio filters clean the microphone audio before any provider hears it. They work with both pipelines and with each STT, TTS and speech-to-speech provider.
+Audio filters clean the microphone audio before any provider hears it. They work with both pipelines and with each provider.
+
+!!! tip "Which filter?"
+    With headphones or in a quiet room, use no filter. With noise, other people or a TV nearby, use `LoudnessGate` and then `HushFilter`. See [Which filters to use](#which-filters-to-use).
 
 Words decide barge-in in the [cascaded pipeline](cascaded.md#barge-in). But background sound can still give transcripts, and then the agent hears words that the user did not say. A filter removes that sound before STT.
 
@@ -16,14 +19,14 @@ pipeline = VoxchainPipeline(
     tts,
     agent,
     play,
-    audio_filters=[LoudnessGate(), HushFilter(library_path="libweya_nc.dylib")],
+    audio_filters=[LoudnessGate(), HushFilter()],
 )
 ```
 
 `RealtimePipeline` takes the same `audio_filters` argument. The filters receive audio at `input_sample_rate`.
 
 ```
-microphone ──▶ filter 1 ──▶ filter 2 ──▶ … ──▶ provider (STT or speech-to-speech)
+Microphone ──▶ Filter 1 ──▶ Filter 2 ──▶ … ──▶ Provider (STT or speech-to-speech)
 ```
 
 [`FilterChain`][voxchain.filters.base.FilterChain] runs the list:
@@ -36,20 +39,33 @@ microphone ──▶ filter 1 ──▶ filter 2 ──▶ … ──▶ provide
 
 | Filter | It removes | It needs |
 |---|---|---|
-| [`HushFilter`][voxchain.filters.hush.HushFilter] | Background noise and other voices, for example a TV or a person across the room | `pip install "voxchain[hush]"` and the native `weya_nc` library |
-| [`RNNoiseFilter`][voxchain.filters.rnnoise.RNNoiseFilter] | Steady background noise, for example fans, traffic or hum | `pip install "voxchain[noise]"` |
+| [`HushFilter`][voxchain.filters.hush.HushFilter] | Steady noise (fans, traffic) and other voices (a TV, a person across the room) | `pip install "voxchain[hush]"` |
 | [`LoudnessGate`][voxchain.filters.loudness.LoudnessGate] | Audio much quieter than the voice of the user, for example a far voice | Nothing |
 
 ### HushFilter
 
 [Hush](https://huggingface.co/weya-ai/hush) is an open-source (Apache 2.0) model that keeps only the main speaker. It is a version of DeepFilterNet3 that is trained to remove competing voices. It runs on CPU in real time and adds approximately 20 ms of delay.
 
-Hush runs in a native library, `weya_nc`, from the [Hush project](https://github.com/pulp-vision/Hush). voxchain does not include this library:
+Install the extra, and create the filter:
 
-1. Get the library for your platform (`libweya_nc.so`, `libweya_nc.dylib` or `weya_nc.dll`). Build it from `native/weya_nc_build` with `cargo build --release`, or use a prebuilt file from the project.
-2. Give its path as `library_path`.
+```bash
+pip install "voxchain[hush]"
+```
 
-The filter downloads the model from Hugging Face the first time. To use a local copy, give `model_path`.
+```python
+from voxchain.filters import HushFilter
+
+hush = HushFilter()
+```
+
+The first time, the filter downloads two files and keeps them for later:
+
+- The native `weya_nc` library of the [Hush project](https://github.com/pulp-vision/Hush), approximately 10 to 15 MB. It comes from a [voxchain release](https://github.com/sachanayush47/voxchain/releases/tag/hush-libs-1), for macOS (Apple silicon or Intel), Linux (x86_64 or ARM) or Windows (x86_64).
+- The model from Hugging Face, approximately 8 MB.
+
+A GitHub workflow builds the library from the Hush source and checks that it removes noise. voxchain pins both files to one version and checks each download.
+
+On another platform, build `weya_nc` from [`native/weya_nc_build`](https://github.com/pulp-vision/Hush/tree/main/native/weya_nc_build) with `cargo build --release`, and give its path as `library_path`. To use a local copy of the model, give `model_path`.
 
 In a test with real speech and a streaming STT provider:
 
@@ -58,10 +74,6 @@ In a test with real speech and a streaming STT provider:
 - Hush used approximately 2 ms of CPU for each 100 ms of audio.
 - A far voice only 8 dB quieter than the user stayed. Very loud background voices are a known limit of the model.
 - After Hush removed a far voice, it made the next short word of the user weaker. A single "Stop." then became too short for the voice detection of the STT provider. With `LoudnessGate` before Hush, the word stayed.
-
-### RNNoiseFilter
-
-RNNoise is a small neural network for steady noise. It removes music and other voices less well. It adds approximately 10 ms of delay.
 
 ### LoudnessGate
 
@@ -77,7 +89,7 @@ Sound becomes approximately 6 dB quieter each time the distance doubles. Thus th
 
 ## Which filters to use
 
-- Use one denoiser: `HushFilter` or `RNNoiseFilter`. Hush also removes steady noise, so RNNoise after Hush adds little. Two denoisers add delay and can make speech less clear.
+- `HushFilter` removes steady noise and other voices, so it is the only denoiser that you need.
 - Put `LoudnessGate` before `HushFilter`. Then Hush does not adapt to a far voice that the gate already removed. In a test, this order kept a short "Stop." of the user, and the other orders lost it.
 - Test the filters with your STT provider and with real speech. A filter changes the audio, and a short word such as "stop" can then fall below the voice detection of the provider.
 - Some STT models are less accurate with denoised audio, because the vendor trained them on noisy audio. Measure with your provider before you turn on a denoiser.

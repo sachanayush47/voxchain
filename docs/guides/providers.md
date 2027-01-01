@@ -1,6 +1,9 @@
 # Providers
 
-Each provider takes keyword arguments. The signature in the API reference is the full list. This page shows the settings that people usually change.
+Each provider takes keyword arguments. This page shows the settings that people usually change. The API reference has the full list, and `extra_params` sends any other vendor setting.
+
+!!! tip "Which provider?"
+    See [Choose your setup](../get-started/choose.md): Deepgram STT for English, Sarvam for Indian languages, and ElevenLabs TTS for the fastest first word.
 
 | Provider | Kind | Vendor model |
 |---|---|---|

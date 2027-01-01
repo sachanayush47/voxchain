@@ -1,11 +1,28 @@
 # Cascaded pipeline
 
-[`VoxchainPipeline`][voxchain.core.pipeline.VoxchainPipeline] connects three parts: an STT provider, your LangGraph agent and a TTS provider. Use it when you want full control of the agent: any chat model, middleware, multi-step graphs and checkpointed memory.
+[`VoxchainPipeline`][voxchain.core.pipeline.VoxchainPipeline] connects three parts: an STT provider, your LangGraph agent and a TTS provider.
+
+!!! tip "Use it when"
+    You have a LangGraph agent, or you want to choose the STT, the LLM and the TTS. It is the recommended pipeline: all the features of voxchain work with it.
+
+    Start with these settings, and change them only when you have a reason:
+
+    ```python
+    pipeline = VoxchainPipeline(
+        stt,
+        tts,
+        agent,  # Compiled with a checkpointer, for memory
+        play,
+        thread_id=call_id,  # One for each conversation
+        greeting="Hi! How can I help you?",
+        end_of_turn=PipecatSmartTurnDetector(sample_rate=16000),  # If users pause in the middle of a sentence
+    )
+    ```
 
 ```
-audio in ──▶ STTProvider ──▶ VoxchainPipeline ──▶ LangGraph agent
-                                  │                    │ streamed tokens
-                                  └── sentences ──▶ TTSProvider ──▶ your callback
+Audio in ──▶ STTProvider ──▶ VoxchainPipeline ──▶ LangGraph agent
+                                  │                    │ Streamed tokens
+                                  └── Sentences ──▶ TTSProvider ──▶ Your callback
 ```
 
 ## How it works
@@ -85,9 +102,7 @@ Words decide barge-in, but background sound can still give transcripts. A TV or 
 ```python
 from voxchain.filters import HushFilter, LoudnessGate
 
-pipeline = VoxchainPipeline(
-    stt, tts, agent, play, audio_filters=[LoudnessGate(), HushFilter(library_path="libweya_nc.dylib")]
-)
+pipeline = VoxchainPipeline(stt, tts, agent, play, audio_filters=[LoudnessGate(), HushFilter()])
 ```
 
 Use headphones, or audio capture with echo cancellation. If you do not, the agent can hear itself.

@@ -5,9 +5,9 @@ voxchain consists of small pieces, and each piece has one job. The pipelines and
 ## Cascaded pipeline
 
 ```
-audio in ──▶ STTProvider ──▶ VoxchainPipeline ──▶ LangGraph agent
-                                  │                    │ streamed tokens
-                                  └── sentences ──▶ TTSProvider ──▶ your callback
+Audio in ──▶ STTProvider ──▶ VoxchainPipeline ──▶ LangGraph agent
+                                  │                    │ Streamed tokens
+                                  └── Sentences ──▶ TTSProvider ──▶ Your callback
 ```
 
 1. **Audio in** goes to the [`STTProvider`][voxchain.stt.base.STTProvider] and to the optional end-of-turn detector.
@@ -24,9 +24,9 @@ voxchain has no pipeline-level VAD, so the STT provider decides *when* `SpeechSt
 ## Speech-to-speech pipeline
 
 ```
-audio in ──▶ RealtimeProvider (hears, reasons, speaks) ──▶ RealtimePipeline ──▶ your callback
+Audio in ──▶ RealtimeProvider (hears, reasons, speaks) ──▶ RealtimePipeline ──▶ Your callback
                       ▲                                          │
-                      └──────── tool results ◀── LangChain tools ◀┘
+                      └──────── Tool results ◀── LangChain tools ◀┘
 ```
 
 1. **Audio in:** the pipeline resamples the audio to the `input_sample_rate` of the provider and sends it directly to the provider. The vendor does the turn detection and creates the responses.

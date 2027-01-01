@@ -1,0 +1,271 @@
+/* Fonts: Inter for text and JetBrains Mono for code. mkdocs.yml loads both with all the weights below. */
+:root {
+  --md-text-font: "Inter";
+  --md-code-font: "JetBrains Mono";
+}
+
+body {
+  font-feature-settings: "cv11", "ss01";  /* A single-storey a and open digits: cleaner at small sizes */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.md-typeset code,
+.md-typeset pre {
+  font-feature-settings: "calt" 0;  /* No ligatures in code */
+}
+
+/* The colors of voxchain: a violet accent on a neutral page, for light and dark mode. */
+:root,
+[data-md-color-scheme="default"] {
+  --vx-accent: #6d28d9;
+  --vx-accent-soft: #ede9fe;
+  --vx-border: #e5e7eb;
+  --vx-muted: #6b7280;
+  --md-primary-fg-color: #6d28d9;
+  --md-primary-fg-color--light: #8b5cf6;
+  --md-primary-fg-color--dark: #5b21b6;
+  --md-accent-fg-color: #7c3aed;
+  --md-typeset-a-color: #6d28d9;
+  --md-default-bg-color: #ffffff;
+  --md-code-bg-color: #f6f7f9;
+}
+
+[data-md-color-scheme="slate"] {
+  --vx-accent: #a78bfa;
+  --vx-accent-soft: rgba(167, 139, 250, 0.12);
+  --vx-border: #26272b;
+  --vx-muted: #9ca3af;
+  --md-primary-fg-color: #a78bfa;
+  --md-primary-fg-color--light: #c4b5fd;
+  --md-primary-fg-color--dark: #8b5cf6;
+  --md-accent-fg-color: #c4b5fd;
+  --md-typeset-a-color: #a78bfa;
+  --md-default-bg-color: #0b0b0d;
+  --md-default-fg-color--light: #a1a1aa;
+  --md-code-bg-color: #16161a;
+  --md-hue: 260;
+}
+
+/* Header: the page color with a thin border and a blur, not a solid colored bar. */
+.md-header {
+  background-color: color-mix(in srgb, var(--md-default-bg-color) 82%, transparent);
+  color: var(--md-default-fg-color);
+  border-bottom: 1px solid var(--vx-border);
+  box-shadow: none;
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+}
+
+.md-header--shadow {
+  box-shadow: none;
+}
+
+.md-header__button.md-logo {
+  color: var(--vx-accent);
+}
+
+.md-header__topic:first-child {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.md-search__form {
+  background-color: var(--md-code-bg-color);
+  border: 1px solid var(--vx-border);
+  border-radius: 0.5rem;
+}
+
+[data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+/* A wider page, so that tables have room. */
+.md-grid {
+  max-width: 76rem;
+}
+
+/* Navigation: the current page in the accent color. */
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active {
+  color: var(--vx-accent);
+  font-weight: 600;
+}
+
+/* Text: clear headings and a comfortable line height. */
+.md-typeset {
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h2 {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin-top: 2em;
+}
+
+.md-typeset h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Code: rounded blocks with a thin border on the code area itself, so no band shows between them. */
+.md-typeset pre > code {
+  border: 1px solid var(--vx-border);
+  border-radius: 0.5rem;
+}
+
+.md-typeset .highlight {
+  border-radius: 0.5rem;
+}
+
+.md-typeset code {
+  border-radius: 0.3rem;
+  font-size: 0.82em;
+}
+
+/* Tables: light lines and rounded corners. Class names stay on one line. */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--vx-border);
+  border-radius: 0.5rem;
+  box-shadow: none;
+  font-size: 0.74rem;
+  overflow: hidden;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: var(--md-code-bg-color);
+  font-weight: 600;
+}
+
+.md-typeset table:not([class]) td,
+.md-typeset table:not([class]) th {
+  border-top: 1px solid var(--vx-border);
+}
+
+.md-typeset table:not([class]) td code {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+/* Callouts: a thin border, a light tint of the callout color, and the title close to the text. */
+.md-typeset .admonition,
+.md-typeset details {
+  --vx-call: #3b82f6;
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--vx-call) 28%, var(--vx-border)) !important;  /* Material colors each type more specifically */
+  border-radius: 0.6rem;
+  background-color: color-mix(in srgb, var(--vx-call) 5%, var(--md-default-bg-color));
+  box-shadow: none;
+  font-size: 0.74rem;
+  padding: 0 1rem;
+}
+
+.md-typeset .tip,
+.md-typeset .hint,
+.md-typeset .important {
+  --vx-call: var(--vx-accent);
+}
+
+.md-typeset .success,
+.md-typeset .check,
+.md-typeset .done {
+  --vx-call: #10b981;
+}
+
+.md-typeset .warning,
+.md-typeset .caution,
+.md-typeset .attention {
+  --vx-call: #f59e0b;
+}
+
+.md-typeset .danger,
+.md-typeset .error,
+.md-typeset .failure,
+.md-typeset .bug {
+  --vx-call: #ef4444;
+}
+
+.md-typeset .example {
+  --vx-call: #64748b;
+}
+
+.md-typeset .admonition-title,
+.md-typeset summary {
+  background-color: transparent !important;
+  border: none;
+  margin: 0 -1rem;
+  padding: 0.7rem 1rem 0 2.6rem;
+  font-weight: 600;
+}
+
+.md-typeset .admonition-title::before,
+.md-typeset summary::before {
+  left: 1rem;
+  top: 0.78rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  background-color: var(--vx-call) !important;
+}
+
+.md-typeset .admonition > .admonition-title + *,
+.md-typeset details > summary + * {
+  margin-top: 0.35rem;
+}
+
+.md-typeset .admonition > :last-child,
+.md-typeset details[open] > :last-child {
+  margin-bottom: 0.8rem;
+}
+
+.md-typeset details > summary {
+  padding-bottom: 0.7rem;
+}
+
+.md-typeset details[open] > summary {
+  padding-bottom: 0;
+}
+
+.md-typeset summary::after {
+  top: 0.78rem;
+  color: var(--vx-muted);
+}
+
+/* A small label, for example "Recommended". */
+.vx-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--vx-accent-soft);
+  color: var(--vx-accent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Footer: the page color, not a dark bar. */
+.md-footer,
+.md-footer-meta {
+  background-color: var(--md-default-bg-color);
+  color: var(--vx-muted);
+  border-top: 1px solid var(--vx-border);
+}
+
+.md-footer__link,
+.md-footer-meta__inner,
+.md-footer-meta a {
+  color: var(--vx-muted);
+}
+
+/* The status line under the title of the home page: small and quiet. */
+.md-typeset .vx-status {
+  margin-top: -0.6em;
+  color: var(--vx-muted);
+  font-size: 0.72rem;
+}

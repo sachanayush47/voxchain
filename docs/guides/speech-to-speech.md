@@ -1,13 +1,16 @@
 # Speech-to-speech
 
-[`RealtimePipeline`][voxchain.realtime.pipeline.RealtimePipeline] runs a single `gpt-realtime-2.1` session. In that session, the model hears the user, reasons, calls your tools and speaks. This gives the lowest latency and the most natural turn-taking.
+[`RealtimePipeline`][voxchain.realtime.pipeline.RealtimePipeline] runs a single `gpt-realtime-2.1` session. In that session, the model hears the user, reasons, calls your tools and speaks.
 
-The model is the brain: you give it instructions and LangChain tools, not a graph. LangChain only defines and runs the tools. If you need LangGraph features such as middleware, human-in-the-loop or a checkpointer, use the [cascaded pipeline](cascaded.md).
+!!! note "Use it when"
+    You want one OpenAI Realtime model that hears and speaks, with LangChain tools and no graph.
+
+    Use the [cascaded pipeline](cascaded.md) instead if you have a LangGraph agent, want middleware, human-in-the-loop or a checkpointer, or want to choose the STT and the TTS. Word-based barge-in, Smart Turn and the session report work only in the cascaded pipeline.
 
 ```
-audio in ──▶ RealtimeProvider (hears, reasons, speaks) ──▶ RealtimePipeline ──▶ your callback
+Audio in ──▶ RealtimeProvider (hears, reasons, speaks) ──▶ RealtimePipeline ──▶ Your callback
                       ▲                                          │
-                      └──────── tool results ◀── LangChain tools ◀┘
+                      └──────── Tool results ◀── LangChain tools ◀┘
 ```
 
 ## Example
@@ -34,7 +37,7 @@ pipeline = RealtimePipeline(provider, play, tools=[book_appointment], input_samp
 await pipeline.run(microphone_audio_stream())
 ```
 
-The `play` callback is the same as in the [quick start](../index.md#quick-start).
+The `play` callback is the same as in [your first agent](../get-started/installation.md#your-first-agent).
 
 ## What the pipeline does
 
@@ -76,9 +79,7 @@ The [audio filters](audio-filters.md) work with this pipeline too. They clean th
 ```python
 from voxchain.filters import HushFilter
 
-pipeline = RealtimePipeline(
-    provider, play, input_sample_rate=16000, audio_filters=[HushFilter(library_path="libweya_nc.dylib")]
-)
+pipeline = RealtimePipeline(provider, play, input_sample_rate=16000, audio_filters=[HushFilter()])
 ```
 
 The server of the provider decides barge-in for this pipeline, from voice activity. Thus the word-based barge-in of the [cascaded pipeline](cascaded.md#barge-in) does not apply, and a filter is the main protection against noise. `OpenAIRealtimeProvider` also has these settings:

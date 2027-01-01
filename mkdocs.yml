@@ -1,39 +1,79 @@
 site_name: voxchain
-site_description: A thin, event-driven Python library for building real-time voice agents on LangChain/LangGraph.
+site_description: Give your LangGraph agent a voice. Real-time voice agents with streaming STT and TTS, barge-in and turn-taking.
+site_url: https://sachanayush47.github.io/voxchain/
 repo_url: https://github.com/sachanayush47/voxchain
 repo_name: sachanayush47/voxchain
+edit_uri: edit/master/docs/
 
 theme:
   name: material
+  font: false  # extra.css loads Inter and JetBrains Mono with all the weights that the theme uses
+  icon:
+    logo: material/waveform
+    repo: fontawesome/brands/github
+    admonition:
+      note: octicons/info-16
+      info: octicons/info-16
+      tip: octicons/light-bulb-16
+      success: octicons/check-circle-16
+      warning: octicons/alert-16
+      danger: octicons/zap-16
+      example: octicons/code-16
+      question: octicons/question-16
+  favicon: assets/favicon.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-7
+        icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-4
+        icon: material/weather-sunny
         name: Switch to light mode
   features:
-    - navigation.instant
     - navigation.sections
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
     - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - toc.follow
+
+extra_css:
+  - https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/sachanayush47/voxchain
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/voxchain/
 
 nav:
   - Home: index.md
+  - Get started:
+      - Installation: get-started/installation.md
+      - Choose your setup: get-started/choose.md
   - Guides:
       - Cascaded pipeline: guides/cascaded.md
-      - Speech-to-speech: guides/speech-to-speech.md
       - Providers: guides/providers.md
       - Audio filters: guides/audio-filters.md
       - Session report: guides/session-report.md
+      - Speech-to-speech: guides/speech-to-speech.md
   - Architecture: architecture.md
-  - Contributing: contributing.md
-  - API Reference:
+  - API reference:
       - VoxchainPipeline: reference/pipeline.md
       - RealtimePipeline: reference/realtime.md
       - STT: reference/stt.md
@@ -43,6 +83,7 @@ nav:
       - Audio filters: reference/filters.md
       - Session report: reference/report.md
       - Sessions, protocols, audio: reference/shared.md
+  - Contributing: contributing.md
 
 plugins:
   - search
@@ -56,11 +97,25 @@ plugins:
             merge_init_into_class: true
             separate_signature: true
             show_signature_annotations: true
+            signature_crossrefs: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
 
 markdown_extensions:
   - admonition
-  - pymdownx.highlight
-  - pymdownx.superfences
-  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - tables
+  - def_list
   - toc:
       permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg

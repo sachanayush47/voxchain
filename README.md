@@ -23,7 +23,7 @@
 pip install voxchain
 ```
 
-You must have Python 3.12 or later. Some features need an extra, for example `pip install "voxchain[smart-turn]"`. See [the extras](https://sachanayush47.github.io/voxchain/#installation).
+You must have Python 3.12 or later. Some features need an extra, for example `pip install "voxchain[smart-turn]"`. See [the extras](https://sachanayush47.github.io/voxchain/get-started/installation/).
 
 ## Quick start
 
@@ -77,15 +77,14 @@ Add these to a pipeline when you need them:
 | Building block | What it does | Install |
 |---|---|---|
 | [`PipecatSmartTurnDetector`](https://sachanayush47.github.io/voxchain/guides/cascaded/#end-of-turn-check) | [Smart Turn v3](https://github.com/pipecat-ai/smart-turn) from Pipecat: a small local model that hears if the user finished the sentence, so a pause ("my dog is... um") does not end the turn | `voxchain[smart-turn]` |
-| [`HushFilter`](https://sachanayush47.github.io/voxchain/guides/audio-filters/#hushfilter) | Keeps only the voice of the main speaker. Removes background speech and noise, for example a TV | `voxchain[hush]` and the native `weya_nc` library of [Hush](https://github.com/pulp-vision/Hush) |
-| [`RNNoiseFilter`](https://sachanayush47.github.io/voxchain/guides/audio-filters/#rnnoisefilter) | Removes steady background noise, for example fans and traffic | `voxchain[noise]` |
+| [`HushFilter`](https://sachanayush47.github.io/voxchain/guides/audio-filters/#hushfilter) | Keeps only the voice of the main speaker. Removes background speech and noise, for example a TV | `voxchain[hush]` |
 | [`LoudnessGate`](https://sachanayush47.github.io/voxchain/guides/audio-filters/#loudnessgate) | Silences voices much quieter than the user, for example a person across the room | — |
 | [Word-based barge-in](https://sachanayush47.github.io/voxchain/guides/cascaded/#barge-in) | Only real words interrupt the agent (`interrupt_min_words`). Noise and "uh-huh" do not | — |
 | [Session report](https://sachanayush47.github.io/voxchain/guides/session-report/) | `pipeline.report()`: the latency of each turn in stages, the transcript, the tool calls and a stereo recording | — |
 
 ```python
 from voxchain import PipecatSmartTurnDetector
-from voxchain.filters import LoudnessGate, RNNoiseFilter
+from voxchain.filters import HushFilter, LoudnessGate
 
 pipeline = VoxchainPipeline(
     stt,
@@ -93,7 +92,7 @@ pipeline = VoxchainPipeline(
     agent,
     play,
     end_of_turn=PipecatSmartTurnDetector(sample_rate=16000),
-    audio_filters=[LoudnessGate(sample_rate=16000), RNNoiseFilter(sample_rate=16000)],
+    audio_filters=[LoudnessGate(sample_rate=16000), HushFilter()],
 )
 ```
 

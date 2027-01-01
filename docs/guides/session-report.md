@@ -56,205 +56,207 @@ This is the complete `to_dict()` of a short call:
 3. During the answer, the user says "Okay." The pipeline ignores it, because it is too short to interrupt the agent.
 4. The user says "Can you keep it shorter?". This interrupts the agent, and the agent replies to the new turn.
 
-```json
-{
-  "started_at": 1795271579.652,
-  "duration": 13.25,
-  "close_reason": "Audio stream ended",
-  "thread_id": "call-42",
-  "providers": {
-    "stt": "SarvamSTTProvider",
-    "tts": "SarvamTTSProvider",
-    "agent": "LangGraph"
-  },
-  "settings": {
-    "greeting": "Hi! I am your voice assistant. How can I help you today?",
-    "interrupt": true,
-    "interrupt_min_words": 3,
-    "resume_window": 2.0,
-    "recovery": true,
-    "recovery_delay": 1.5,
-    "end_of_turn": null,
-    "end_of_turn_timeout": 2.0,
-    "audio_filters": [
-      "LoudnessGate"
-    ]
-  },
-  "summary": {
-    "user_turns": 2,
-    "barge_ins": 1,
-    "ignored_transcripts": 1,
-    "tool_calls": 1,
-    "errors": 0,
-    "user_speech_seconds": 2.4,
-    "agent_speech_seconds": 8.68,
-    "longest_reply_seconds": 3.88,
-    "latency": {
-      "e2e": {"count": 2, "mean": 1.125, "p50": 0.96, "p95": 1.29, "max": 1.29},
-      "transcription": {"count": 2, "mean": 0.2, "p50": 0.18, "p95": 0.22, "max": 0.22},
-      "end_of_turn": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0},
-      "waiting": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0},
-      "tools": {"count": 1, "mean": 0.4, "p50": 0.4, "p95": 0.4, "max": 0.4},
-      "llm": {"count": 2, "mean": 0.425, "p50": 0.35, "p95": 0.5, "max": 0.5},
-      "sentence": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0},
-      "tts": {"count": 2, "mean": 0.3, "p50": 0.28, "p95": 0.32, "max": 0.32},
-      "playback": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0}
-    }
-  },
-  "turns": [
+??? example "The complete report (click to open)"
+
+    ```json
     {
-      "kind": "greeting",
-      "user_text": "",
-      "committed_at": 0.0,
-      "user_started_at": null,
-      "user_stopped_at": null,
-      "transcript_at": null,
-      "agent_started_at": null,
-      "first_token_at": null,
-      "first_sentence_at": 0.0,
-      "first_audio_at": 0.0,
-      "playback_started_at": 0.0,
-      "playback_ended_at": 3.2,
-      "reply_text": "Hi! I am your voice assistant. How can I help you today?",
-      "interrupted": false,
-      "heard_text": null,
-      "tool_calls": [],
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "error": null,
-      "latency": {
-        "transcription": null,
-        "end_of_turn": null,
-        "waiting": null,
-        "tools": null,
-        "llm": null,
-        "sentence": null,
-        "tts": null,
-        "playback": null
+      "started_at": 1795271579.652,
+      "duration": 13.25,
+      "close_reason": "Audio stream ended",
+      "thread_id": "call-42",
+      "providers": {
+        "stt": "SarvamSTTProvider",
+        "tts": "SarvamTTSProvider",
+        "agent": "LangGraph"
       },
-      "e2e_latency": null
-    },
-    {
-      "kind": "user",
-      "user_text": "What time is it?",
-      "committed_at": 5.52,
-      "user_started_at": 4.1,
-      "user_stopped_at": 5.3,
-      "transcript_at": 5.52,
-      "agent_started_at": 5.52,
-      "first_token_at": 6.27,
-      "first_sentence_at": 6.27,
-      "first_audio_at": 6.59,
-      "playback_started_at": 6.59,
-      "playback_ended_at": 10.47,
-      "reply_text": "It is 3:40 in the afternoon. Is there anything else I can help you with today?",
-      "interrupted": true,
-      "heard_text": "It is 3:40 in the afternoon. Is there anything else I can",
-      "tool_calls": [
+      "settings": {
+        "greeting": "Hi! I am your voice assistant. How can I help you today?",
+        "interrupt": true,
+        "interrupt_min_words": 3,
+        "resume_window": 2.0,
+        "recovery": true,
+        "recovery_delay": 1.5,
+        "end_of_turn": null,
+        "end_of_turn_timeout": 2.0,
+        "audio_filters": [
+          "LoudnessGate"
+        ]
+      },
+      "summary": {
+        "user_turns": 2,
+        "barge_ins": 1,
+        "ignored_transcripts": 1,
+        "tool_calls": 1,
+        "errors": 0,
+        "user_speech_seconds": 2.4,
+        "agent_speech_seconds": 8.68,
+        "longest_reply_seconds": 3.88,
+        "latency": {
+          "e2e": {"count": 2, "mean": 1.125, "p50": 0.96, "p95": 1.29, "max": 1.29},
+          "transcription": {"count": 2, "mean": 0.2, "p50": 0.18, "p95": 0.22, "max": 0.22},
+          "end_of_turn": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0},
+          "waiting": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0},
+          "tools": {"count": 1, "mean": 0.4, "p50": 0.4, "p95": 0.4, "max": 0.4},
+          "llm": {"count": 2, "mean": 0.425, "p50": 0.35, "p95": 0.5, "max": 0.5},
+          "sentence": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0},
+          "tts": {"count": 2, "mean": 0.3, "p50": 0.28, "p95": 0.32, "max": 0.32},
+          "playback": {"count": 2, "mean": 0.0, "p50": 0.0, "p95": 0.0, "max": 0.0}
+        }
+      },
+      "turns": [
         {
-          "name": "get_current_time",
-          "call_id": "call_1",
-          "started_at": 5.52,
-          "ended_at": 5.92,
-          "arguments": {
-            "timezone": "Asia/Kolkata"
+          "kind": "greeting",
+          "user_text": "",
+          "committed_at": 0.0,
+          "user_started_at": null,
+          "user_stopped_at": null,
+          "transcript_at": null,
+          "agent_started_at": null,
+          "first_token_at": null,
+          "first_sentence_at": 0.0,
+          "first_audio_at": 0.0,
+          "playback_started_at": 0.0,
+          "playback_ended_at": 3.2,
+          "reply_text": "Hi! I am your voice assistant. How can I help you today?",
+          "interrupted": false,
+          "heard_text": null,
+          "tool_calls": [],
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "error": null,
+          "latency": {
+            "transcription": null,
+            "end_of_turn": null,
+            "waiting": null,
+            "tools": null,
+            "llm": null,
+            "sentence": null,
+            "tts": null,
+            "playback": null
           },
-          "result": "Saturday, 21 November 2026, 03:40 PM",
-          "error": false
+          "e2e_latency": null
+        },
+        {
+          "kind": "user",
+          "user_text": "What time is it?",
+          "committed_at": 5.52,
+          "user_started_at": 4.1,
+          "user_stopped_at": 5.3,
+          "transcript_at": 5.52,
+          "agent_started_at": 5.52,
+          "first_token_at": 6.27,
+          "first_sentence_at": 6.27,
+          "first_audio_at": 6.59,
+          "playback_started_at": 6.59,
+          "playback_ended_at": 10.47,
+          "reply_text": "It is 3:40 in the afternoon. Is there anything else I can help you with today?",
+          "interrupted": true,
+          "heard_text": "It is 3:40 in the afternoon. Is there anything else I can",
+          "tool_calls": [
+            {
+              "name": "get_current_time",
+              "call_id": "call_1",
+              "started_at": 5.52,
+              "ended_at": 5.92,
+              "arguments": {
+                "timezone": "Asia/Kolkata"
+              },
+              "result": "Saturday, 21 November 2026, 03:40 PM",
+              "error": false
+            }
+          ],
+          "input_tokens": 472,
+          "output_tokens": 21,
+          "error": null,
+          "latency": {
+            "transcription": 0.22,
+            "end_of_turn": 0.0,
+            "waiting": 0.0,
+            "tools": 0.4,
+            "llm": 0.35,
+            "sentence": 0.0,
+            "tts": 0.32,
+            "playback": 0.0
+          },
+          "e2e_latency": 1.29
+        },
+        {
+          "kind": "user",
+          "user_text": "Can you keep it shorter?",
+          "committed_at": 10.47,
+          "user_started_at": 9.39,
+          "user_stopped_at": 10.29,
+          "transcript_at": 10.47,
+          "agent_started_at": 10.47,
+          "first_token_at": 10.97,
+          "first_sentence_at": 10.97,
+          "first_audio_at": 11.25,
+          "playback_started_at": 11.25,
+          "playback_ended_at": 12.85,
+          "reply_text": "Sure, I will keep it short.",
+          "interrupted": false,
+          "heard_text": null,
+          "tool_calls": [],
+          "input_tokens": 532,
+          "output_tokens": 21,
+          "error": null,
+          "latency": {
+            "transcription": 0.18,
+            "end_of_turn": 0.0,
+            "waiting": 0.0,
+            "tools": null,
+            "llm": 0.5,
+            "sentence": 0.0,
+            "tts": 0.28,
+            "playback": 0.0
+          },
+          "e2e_latency": 0.96
         }
       ],
-      "input_tokens": 472,
-      "output_tokens": 21,
-      "error": null,
-      "latency": {
-        "transcription": 0.22,
-        "end_of_turn": 0.0,
-        "waiting": 0.0,
-        "tools": 0.4,
-        "llm": 0.35,
-        "sentence": 0.0,
-        "tts": 0.32,
-        "playback": 0.0
+      "events": [
+        {"type": "AgentStartedSpeaking", "at": 0.0},
+        {"type": "AgentStoppedSpeaking", "at": 3.2},
+        {"type": "UserSpeechStarted", "at": 4.1},
+        {"type": "PartialTranscriptReceived", "at": 4.6, "text": "what time"},
+        {"type": "UserSpeechStopped", "at": 5.3},
+        {"type": "FinalTranscriptReceived", "at": 5.52, "text": "What time is it?"},
+        {"type": "TurnCommitted", "at": 5.52, "text": "What time is it?"},
+        {"type": "ToolStarted", "at": 5.52, "name": "get_current_time", "call_id": "call_1"},
+        {"type": "ToolFinished", "at": 5.92, "name": "get_current_time", "call_id": "call_1", "error": false},
+        {"type": "AgentStartedSpeaking", "at": 6.59},
+        {"type": "UserSpeechStarted", "at": 7.49},
+        {"type": "UserSpeechStopped", "at": 7.79},
+        {"type": "FinalTranscriptReceived", "at": 7.79, "text": "Okay."},
+        {"type": "TranscriptIgnored", "at": 7.79, "text": "Okay."},
+        {"type": "UserSpeechStarted", "at": 9.39},
+        {"type": "PartialTranscriptReceived", "at": 9.79, "text": "can you"},
+        {"type": "UserSpeechStopped", "at": 10.29},
+        {"type": "FinalTranscriptReceived", "at": 10.47, "text": "Can you keep it shorter?"},
+        {"type": "BargeIn", "at": 10.47, "heard_text": "It is 3:40 in the afternoon. Is there anything else I can"},
+        {"type": "TurnCommitted", "at": 10.47, "text": "Can you keep it shorter?"},
+        {"type": "AgentStoppedSpeaking", "at": 10.47},
+        {"type": "AgentStartedSpeaking", "at": 11.25},
+        {"type": "AgentStoppedSpeaking", "at": 12.85},
+        {"type": "SessionEnded", "at": 13.25, "reason": "Audio stream ended"}
+      ],
+      "usage": {
+        "stt_audio_seconds": 13.2,
+        "tts_characters": 160,
+        "llm_input_tokens": 1004,
+        "llm_output_tokens": 42
       },
-      "e2e_latency": 1.29
-    },
-    {
-      "kind": "user",
-      "user_text": "Can you keep it shorter?",
-      "committed_at": 10.47,
-      "user_started_at": 9.39,
-      "user_stopped_at": 10.29,
-      "transcript_at": 10.47,
-      "agent_started_at": 10.47,
-      "first_token_at": 10.97,
-      "first_sentence_at": 10.97,
-      "first_audio_at": 11.25,
-      "playback_started_at": 11.25,
-      "playback_ended_at": 12.85,
-      "reply_text": "Sure, I will keep it short.",
-      "interrupted": false,
-      "heard_text": null,
-      "tool_calls": [],
-      "input_tokens": 532,
-      "output_tokens": 21,
-      "error": null,
-      "latency": {
-        "transcription": 0.18,
-        "end_of_turn": 0.0,
-        "waiting": 0.0,
-        "tools": null,
-        "llm": 0.5,
-        "sentence": 0.0,
-        "tts": 0.28,
-        "playback": 0.0
-      },
-      "e2e_latency": 0.96
+      "audio": {
+        "input_sample_rate": 16000,
+        "agent_sample_rate": 24000,
+        "raw_seconds": 13.2,
+        "filtered_seconds": 13.2,
+        "agent_seconds": 12.85,
+        "raw": "UklGRiRyBgBXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQByBgAAAAAA...",
+        "filtered": "UklGRiRyBgBXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQByBgAAAAAA...",
+        "agent": "UklGRoRpCQBXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YWBpCQAAAAAA..."
+      }
     }
-  ],
-  "events": [
-    {"type": "AgentStartedSpeaking", "at": 0.0},
-    {"type": "AgentStoppedSpeaking", "at": 3.2},
-    {"type": "UserSpeechStarted", "at": 4.1},
-    {"type": "PartialTranscriptReceived", "at": 4.6, "text": "what time"},
-    {"type": "UserSpeechStopped", "at": 5.3},
-    {"type": "FinalTranscriptReceived", "at": 5.52, "text": "What time is it?"},
-    {"type": "TurnCommitted", "at": 5.52, "text": "What time is it?"},
-    {"type": "ToolStarted", "at": 5.52, "name": "get_current_time", "call_id": "call_1"},
-    {"type": "ToolFinished", "at": 5.92, "name": "get_current_time", "call_id": "call_1", "error": false},
-    {"type": "AgentStartedSpeaking", "at": 6.59},
-    {"type": "UserSpeechStarted", "at": 7.49},
-    {"type": "UserSpeechStopped", "at": 7.79},
-    {"type": "FinalTranscriptReceived", "at": 7.79, "text": "Okay."},
-    {"type": "TranscriptIgnored", "at": 7.79, "text": "Okay."},
-    {"type": "UserSpeechStarted", "at": 9.39},
-    {"type": "PartialTranscriptReceived", "at": 9.79, "text": "can you"},
-    {"type": "UserSpeechStopped", "at": 10.29},
-    {"type": "FinalTranscriptReceived", "at": 10.47, "text": "Can you keep it shorter?"},
-    {"type": "BargeIn", "at": 10.47, "heard_text": "It is 3:40 in the afternoon. Is there anything else I can"},
-    {"type": "TurnCommitted", "at": 10.47, "text": "Can you keep it shorter?"},
-    {"type": "AgentStoppedSpeaking", "at": 10.47},
-    {"type": "AgentStartedSpeaking", "at": 11.25},
-    {"type": "AgentStoppedSpeaking", "at": 12.85},
-    {"type": "SessionEnded", "at": 13.25, "reason": "Audio stream ended"}
-  ],
-  "usage": {
-    "stt_audio_seconds": 13.2,
-    "tts_characters": 160,
-    "llm_input_tokens": 1004,
-    "llm_output_tokens": 42
-  },
-  "audio": {
-    "input_sample_rate": 16000,
-    "agent_sample_rate": 24000,
-    "raw_seconds": 13.2,
-    "filtered_seconds": 13.2,
-    "agent_seconds": 12.85,
-    "raw": "UklGRiRyBgBXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQByBgAAAAAA...",
-    "filtered": "UklGRiRyBgBXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQByBgAAAAAA...",
-    "agent": "UklGRoRpCQBXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YWBpCQAAAAAA..."
-  }
-}
-```
+    ```
 
 The three base64 strings are shortened here.
 
