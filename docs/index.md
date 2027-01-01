@@ -43,7 +43,7 @@ from voxchain import Output, PlayAudio, SarvamSTTProvider, SarvamTTSProvider, St
 
 stt = SarvamSTTProvider(api_key=os.environ["SARVAM_API_KEY"], language_code="en-IN", sample_rate=16000)
 tts = SarvamTTSProvider(api_key=os.environ["SARVAM_API_KEY"], speaker="priya", language_code="en-IN")
-agent = create_agent(model=ChatGroq(model="llama-3.3-70b-versatile"), tools=[])
+agent = create_agent(model=ChatGroq(model="openai/gpt-oss-120b"), tools=[])
 
 
 async def play(event: Output) -> None:
@@ -65,7 +65,7 @@ asyncio.run(main())
 The [`examples/`](https://github.com/sachanayush47/voxchain/tree/master/examples) folder has complete apps that you can run:
 
 - **Quickstart:** the smallest agent, on your microphone and speaker.
-- **Agent with tools:** a pet clinic receptionist that books appointments, with the main settings and the report of the call.
+- **A multi-agent graph:** the phone line of a pet clinic, as a LangGraph graph with tools and handoffs, and the report of the call.
 - **Web app:** a FastAPI server and a browser page.
 - **Phone calls:** the same agent on Twilio.
 
