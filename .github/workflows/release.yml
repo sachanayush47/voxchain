@@ -23,7 +23,8 @@ jobs:
       - name: Lint and test
         run: |
           uv sync
-          uvx ruff check .
+          uv run ruff check .
+          uv run ruff format --check .
           uv run pytest
 
   build:

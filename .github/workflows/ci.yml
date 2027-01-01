@@ -21,12 +21,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install
+        run: uv sync
+
+      # The ruff version in uv.lock, so that a new ruff release does not fail the check without a change here
       - name: Lint
         run: |
-          uvx ruff check .
-          uvx ruff format --check .
+          uv run ruff check .
+          uv run ruff format --check .
 
       - name: Test
-        run: |
-          uv sync
-          uv run pytest
+        run: uv run pytest

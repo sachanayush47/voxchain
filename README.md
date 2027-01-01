@@ -88,7 +88,10 @@ from voxchain import PipecatSmartTurnDetector
 from voxchain.filters import LoudnessGate, RNNoiseFilter
 
 pipeline = VoxchainPipeline(
-    stt, tts, agent, play,
+    stt,
+    tts,
+    agent,
+    play,
     end_of_turn=PipecatSmartTurnDetector(sample_rate=16000),
     audio_filters=[LoudnessGate(sample_rate=16000), RNNoiseFilter(sample_rate=16000)],
 )
